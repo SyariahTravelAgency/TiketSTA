@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembuat E-Ticket - Syariah Travel (Drive Sync)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Cinzel for elegant brand header -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand-green: #0B4F30;
+            --brand-green-dark: #073822;
+            --brand-green-light: #E8F3EE;
+            --brand-gold: #C9A227;
+            --brand-gold-light: #E8CA65;
+            --brand-red: #C81E1E;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .font-brand {
+            font-family: 'Cinzel', Georgia, serif;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* A4 Paper Layout for Screen Preview */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            margin: 0 auto 24px auto;
+            box-shadow: 0 12px 35px -5px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle Top Decorative Wave Accent */
+        .ticket-top-wave {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 260px;
+            height: 140px;
+            pointer-events: none;
+            opacity: 0.18;
+            z-index: 0;
+        }
+
+        /* Mobile Preview Scaling */
+        @media (max-width: 900px) {
+            .a4-page {
+                width: 100%;
+                min-height: auto;
+            }
+        }
+
+        /* Exact Print Media Styles for A4 PDF */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body {
+                width: 210mm;
+                height: auto;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            main {
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
+            .print-container {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            .a4-page {
+                width: 210mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Action Toolbar (Hidden on Print) -->
+    <header class="no-print bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm z-20 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0 bg-white border border-emerald-100 p-1">
+                <img src="https://i.ibb.co.com/ycWDcWqR/Gemini-Generated-Image-9eab0a97753f7bde.png" alt="Syariah Travel Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';">
+                <svg class="w-full h-full" style="display:none;" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M28 24 C45 24, 58 26, 60 36 C62 26, 75 24, 108 24 C102 31, 93 33, 82 33 C92 33, 98 35, 102 36 C95 41, 86 43, 74 42 C82 44, 86 47, 88 49 C78 51, 68 48, 60 44 C52 48, 42 51, 32 49 C34 47, 38 44, 46 42 C34 43, 25 41, 18 36 C22 35, 28 33, 38 33 C27 33, 18 31, 12 24 Z" fill="#D4AF37"/>
+                    <path d="M52 54 L68 54 L64 96 L60 106 L56 96 Z" fill="#C9A227"/>
+                    <path d="M10 8 C14 26, 26 38, 48 45 C68 51, 76 62, 66 78 C54 94, 34 94, 24 108 C24 92, 38 82, 52 72 C62 65, 58 56, 40 52 C22 48, 12 36, 10 22 C16 32, 26 38, 38 42 C24 36, 14 24, 10 8 Z" fill="#0B5F3A"/>
+                    <path d="M68 48 C78 40, 92 42, 98 52 C92 50, 86 52, 82 60 C78 54, 74 50, 68 48 Z" fill="#0B5F3A"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">Pembuat E-Ticket &mdash; Syariah Travel</h1>
+                    <span id="drive-mode-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">Lokal (Demo)</span>
+                    <span id="drive-autosave-indicator" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">Auto-Save ON</span>
+                </div>
+                <p id="drive-sync-subtitle" class="text-[11px] text-slate-500 font-medium hidden md:block">Direct &amp; Transit &bull; Drive/Sheets Sync &bull; Siap Cetak A4 PDF</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button type="button" id="btn-open-history" class="px-2.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                <span>Arsip Tiket</span>
+                <span id="archive-count-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-900 text-white leading-none">0</span>
+            </button>
+            <button type="button" id="btn-save-ticket" class="px-2.5 py-2 text-xs font-semibold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                <span>Simpan Tiket</span>
+            </button>
+            <button type="button" id="btn-open-settings" class="px-2.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1 cursor-pointer" title="Pengaturan Google Drive / Apps Script">
+                <span id="drive-status-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span class="hidden sm:inline">Drive</span>
+            </button>
+            <button type="button" id="btn-reset" class="px-2.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span class="hidden xl:inline">Reset</span>
+            </button>
+            <button type="button" id="btn-print" class="px-3.5 py-2 text-xs font-semibold text-white rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer hover:opacity-90" style="background-color: var(--brand-green);">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Cetak / PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Non-blocking Toast Banner -->
+    <div id="toast-banner" class="no-print hidden fixed bottom-5 right-5 z-50 max-w-md px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2.5 transition-all">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Main Split-Screen Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- LEFT PANEL: Interactive Form Sidebar -->
+        <aside class="no-print w-full lg:w-[430px] xl:w-[460px] bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto custom-scroll p-4 space-y-3 shrink-0 h-[48%] lg:h-full">
+
+            <!-- 1. Identitas Travel & Header -->
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" data-toggle="sec-agency" class="accordion-btn w-full px-4 py-3 flex items-center justify-between bg-white hover:bg-slate-50 transition font-semibold text-sm text-slate-800 cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--brand-green);"></span>
+                        1. Identitas Travel &amp; Header
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transform rotate-180 transition-transform accordion-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="sec-agency" class="p-4 pt-2 border-t border-slate-100 space-y-2.5 text-xs">
+                    <div>
+                        <label for="in-agency-name" class="block font-medium text-slate-600 mb-1">Nama Travel</label>
+                        <input type="text" id="in-agency-name" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700/20">
+                    </div>
+                    <div>
+                        <label for="in-agency-sub" class="block font-medium text-slate-600 mb-1">Subjudul / Nama PT</label>
+                        <input type="text" id="in-agency-sub" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="in-agency-contact" class="block font-medium text-slate-600 mb-1">Kontak (WhatsApp &amp; Email)</label>
+                        <input type="text" id="in-agency-contact" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="in-agency-tagline" class="block font-medium text-slate-600 mb-1">Tagline</label>
+                        <input type="text" id="in-agency-tagline" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="in-footer-text" class="block font-medium text-slate-600 mb-1">Teks Footer</label>
+                        <input type="text" id="in-footer-text" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="in-unique-no" class="block font-medium text-slate-600 mb-1">Nomor Unik Tiket (Identitas Travel)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="in-unique-no" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg font-bold uppercase tracking-wider focus:outline-none">
+                            <button type="button" id="btn-rand-unique" class="px-3 py-1.5 text-white font-semibold rounded-lg transition cursor-pointer hover:opacity-90" style="background-color: var(--brand-green);">Acak</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Booking Code & Status -->
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" data-toggle="sec-booking" class="accordion-btn w-full px-4 py-3 flex items-center justify-between bg-white hover:bg-slate-50 transition font-semibold text-sm text-slate-800 cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--brand-green);"></span>
+                        2. Booking Code &amp; Status
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transform rotate-180 transition-transform accordion-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="sec-booking" class="p-4 pt-2 border-t border-slate-100 space-y-2.5 text-xs">
+                    <div>
+                        <label for="in-pnr" class="block font-medium text-slate-600 mb-1">Booking Code (PNR)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="in-pnr" class="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg font-bold uppercase tracking-wider focus:outline-none">
+                            <button type="button" id="btn-rand-pnr" class="px-3 py-1.5 text-white font-semibold rounded-lg transition cursor-pointer hover:opacity-90" style="background-color: var(--brand-green);">Acak</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="in-booking-date-picker" class="block font-medium text-slate-600 mb-1">Booking Date (Kalender)</label>
+                            <div class="space-y-1">
+                                <input type="date" id="in-booking-date-picker" aria-label="Pilih tanggal booking dari kalender" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-800 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-700/20">
+                                <input type="text" id="in-booking-date" placeholder="Tue, Dec 15, 2026" class="w-full px-2.5 py-1 border border-slate-200 rounded-md bg-slate-50 text-[11px] text-slate-600 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="in-booking-status" class="block font-medium text-slate-600 mb-1">Status</label>
+                            <select id="in-booking-status" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none">
+                                <option value="CONFIRMED / ISSUED">CONFIRMED / ISSUED</option>
+                                <option value="PENDING">PENDING</option>
+                                <option value="ON HOLD">ON HOLD</option>
+                                <option value="CANCELLED">CANCELLED</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Detail Penerbangan (Direct / Transit) -->
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" data-toggle="sec-flights" class="accordion-btn w-full px-4 py-3 flex items-center justify-between bg-white hover:bg-slate-50 transition font-semibold text-sm text-slate-800 cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--brand-green);"></span>
+                        3. Detail Penerbangan &amp; Transit
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transform rotate-180 transition-transform accordion-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="sec-flights" class="p-4 pt-2 border-t border-slate-100 space-y-3 text-xs">
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
+                        <button type="button" id="btn-mode-direct" class="py-2 rounded-md font-bold text-xs transition cursor-pointer">Direct Flight (Langsung)</button>
+                        <button type="button" id="btn-mode-transit" class="py-2 rounded-md font-bold text-xs transition cursor-pointer">Transit (Multi-Segmen)</button>
+                    </div>
+
+                    <div id="segments-container" class="space-y-3"></div>
+
+                    <button type="button" id="btn-add-segment" class="hidden w-full py-2 border-2 border-dashed font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-85" style="border-color: var(--brand-green); color: var(--brand-green); background-color: var(--brand-green-light);">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Tambah Segmen Transit
+                    </button>
+                </div>
+            </section>
+
+            <!-- 4. Data Penumpang -->
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" data-toggle="sec-passengers" class="accordion-btn w-full px-4 py-3 flex items-center justify-between bg-white hover:bg-slate-50 transition font-semibold text-sm text-slate-800 cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--brand-green);"></span>
+                        4. Data Penumpang
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transform rotate-180 transition-transform accordion-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="sec-passengers" class="p-4 pt-2 border-t border-slate-100 space-y-2.5 text-xs">
+                    <div>
+                        <label for="in-ref-label" class="block font-medium text-slate-600 mb-1">Jenis Nomor</label>
+                        <select id="in-ref-label" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none">
+                            <option value="Reference Number">Reference Number</option>
+                            <option value="Ticket Number">Ticket Number</option>
+                        </select>
+                    </div>
+                    <div id="passengers-container" class="space-y-2.5"></div>
+                    <button type="button" id="btn-add-passenger" class="w-full py-2 border-2 border-dashed font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-85" style="border-color: var(--brand-green); color: var(--brand-green); background-color: var(--brand-green-light);">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Tambah Penumpang
+                    </button>
+                </div>
+            </section>
+
+            <!-- 5. Harga & Status Pembayaran -->
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" data-toggle="sec-price" class="accordion-btn w-full px-4 py-3 flex items-center justify-between bg-white hover:bg-slate-50 transition font-semibold text-sm text-slate-800 cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--brand-green);"></span>
+                        5. Harga &amp; Pembayaran
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transform rotate-180 transition-transform accordion-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="sec-price" class="p-4 pt-2 border-t border-slate-100 space-y-2.5 text-xs">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="in-basic-fare" class="block font-medium text-slate-600 mb-1">Basic Fare (IDR)</label>
+                            <input type="number" id="in-basic-fare" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="in-taxes-fees" class="block font-medium text-slate-600 mb-1">Taxes &amp; Fees (IDR)</label>
+                            <input type="number" id="in-taxes-fees" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:outline-none">
+                        </div>
+                        <div class="col-span-2">
+                            <label for="in-discount" class="block font-medium text-slate-600 mb-1">Discount / Promo (IDR)</label>
+                            <input type="number" id="in-discount" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="in-payment-status" class="block font-medium text-slate-600 mb-1">Payment Status</label>
+                        <select id="in-payment-status" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none">
+                            <option value="PAID - LUNAS">PAID - LUNAS</option>
+                            <option value="PENDING">PENDING</option>
+                            <option value="DP / PARTIAL">DP / PARTIAL</option>
+                            <option value="UNPAID">UNPAID</option>
+                        </select>
+                    </div>
+                    <div class="p-3 rounded-lg flex items-center justify-between border" style="background-color: var(--brand-green-light); border-color: var(--brand-green);">
+                        <span class="font-bold" style="color: var(--brand-green-dark);">TOTAL PAID</span>
+                        <span id="form-total-display" class="font-extrabold text-sm text-red-700">IDR 851.929</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Catatan Penting -->
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" data-toggle="sec-notes" class="accordion-btn w-full px-4 py-3 flex items-center justify-between bg-white hover:bg-slate-50 transition font-semibold text-sm text-slate-800 cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--brand-green);"></span>
+                        6. Important Information &amp; Notes
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transform rotate-180 transition-transform accordion-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="sec-notes" class="p-4 pt-2 border-t border-slate-100 space-y-2 text-xs">
+                    <label for="in-notes" class="block font-medium text-slate-600">Catatan (1 poin per baris)</label>
+                    <textarea id="in-notes" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none leading-relaxed"></textarea>
+                </div>
+            </section>
+
+            <!-- 7. Tampilkan / Sembunyikan Item -->
+            <section class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" data-toggle="sec-visibility" class="accordion-btn w-full px-4 py-3 flex items-center justify-between bg-white hover:bg-slate-50 transition font-semibold text-sm text-slate-800 cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--brand-gold);"></span>
+                        7. Tampilkan / Sembunyikan Item
+                    </span>
+                    <svg class="w-4 h-4 text-slate-400 transform rotate-180 transition-transform accordion-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div id="sec-visibility" class="p-4 pt-2 border-t border-slate-100 text-xs">
+                    <div class="grid grid-cols-1 gap-1.5">
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Nomor Unik Tiket (Header)</span>
+                            <input type="checkbox" id="vis-unique-no" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Reference / Ticket Number (di Tabel Penumpang)</span>
+                            <input type="checkbox" id="vis-ref-no" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Booking Date</span>
+                            <input type="checkbox" id="vis-booking-date" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Tipe Pesawat &amp; Kelas</span>
+                            <input type="checkbox" id="vis-aircraft" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Terminal Bandara</span>
+                            <input type="checkbox" id="vis-terminal" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Kolom Kursi (Seat)</span>
+                            <input type="checkbox" id="vis-seat" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Kolom Bagasi (Baggage)</span>
+                            <input type="checkbox" id="vis-baggage" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Rincian Harga</span>
+                            <input type="checkbox" id="vis-price" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Stempel &ldquo;Issued By&rdquo;</span>
+                            <input type="checkbox" id="vis-stamp" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 border border-slate-100 cursor-pointer">
+                            <span class="font-medium text-slate-700">Important Information &amp; Notes</span>
+                            <input type="checkbox" id="vis-notes" checked class="w-4 h-4 rounded accent-emerald-800 vis-toggle">
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <div class="h-4"></div>
+        </aside>
+
+        <!-- RIGHT PANEL: Live A4 E-Ticket Preview -->
+        <section class="print-container flex-1 bg-slate-300/70 overflow-y-auto custom-scroll p-4 sm:p-6 h-[52%] lg:h-full">
+
+            <article class="a4-page" id="ticket-sheet">
+                <!-- Subtle Decorative Wave Top Right -->
+                <svg class="ticket-top-wave" viewBox="0 0 300 180" fill="none">
+                    <path d="M50 0C110 80 180 110 300 120" stroke="#0B4F30" stroke-width="1.5"/>
+                    <path d="M80 0C130 70 200 95 300 102" stroke="#0B4F30" stroke-width="1.2"/>
+                    <path d="M110 0C155 58 220 80 300 84" stroke="#0B4F30" stroke-width="1"/>
+                    <path d="M140 0C180 48 235 66 300 68" stroke="#C9A227" stroke-width="1.5"/>
+                    <path d="M170 0C205 38 250 52 300 52" stroke="#0B4F30" stroke-width="1"/>
+                    <path d="M20 0C90 95 165 130 300 142" stroke="#C9A227" stroke-width="1.2"/>
+                </svg>
+
+                <!-- Main Content Wrapper -->
+                <div class="relative z-10 px-8 sm:px-10 pt-7 pb-4 space-y-4">
+
+                    <!-- HEADER: Logo Syariah Travel & Agency Info -->
+                    <header class="flex flex-col sm:flex-row sm:items-center gap-4 pb-3 border-b-2" style="border-color: var(--brand-green);">
+                        <div class="flex items-center gap-3 pr-4 sm:border-r border-slate-300 shrink-0">
+                            <div class="flex flex-col items-center justify-center w-20 h-20">
+                                <img src="https://i.ibb.co.com/ycWDcWqR/Gemini-Generated-Image-9eab0a97753f7bde.png" alt="Syariah Travel Logo" class="max-w-full max-h-full w-auto h-auto object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';">
+                                <div class="flex-col items-center justify-center" style="display:none;">
+                                    <svg class="w-16 h-16" viewBox="0 0 120 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M28 24 C45 24, 57 27, 60 37 C63 27, 75 24, 108 24 C102 31, 93 33, 81 33 C92 34, 98 36, 102 37 C94 42, 85 44, 72 42 C80 45, 84 47, 86 49 C76 50, 67 47, 60 42 C53 47, 44 50, 34 49 C36 47, 40 45, 48 42 C35 44, 26 42, 18 37 C22 36, 28 34, 39 33 C27 33, 18 31, 12 24 Z" fill="#D4AF37"/>
+                                        <path d="M51 54 L69 54 L64 96 L60 106 L56 96 Z" fill="#C99E20"/>
+                                        <path d="M10 8 C15 26, 28 38, 52 46 C72 52, 78 65, 68 80 C56 96, 36 96, 25 108 C25 94, 40 84, 54 74 C64 66, 60 56, 40 52 C20 47, 10 35, 8 20 C15 31, 26 37, 40 42 C24 35, 14 23, 10 8 Z" fill="#0B5F3A"/>
+                                        <path d="M68 48 C78 40, 93 41, 100 52 C94 50, 88 52, 83 60 C79 54, 74 50, 68 48 Z" fill="#0B5F3A"/>
+                                    </svg>
+                                    <span class="font-brand font-bold text-[12px] tracking-[0.08em] leading-none -mt-0.5" style="color: #053B24;">SYARIAH</span>
+                                    <span class="text-[8.5px] font-bold tracking-[0.26em] leading-tight mt-0.5" style="color: #053B24;">TRAVEL</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h2 id="out-agency-name" class="font-brand text-xl sm:text-2xl font-bold tracking-wider leading-tight" style="color: #053B24;">SYARIAH TRAVEL</h2>
+                            <p id="out-agency-sub" class="text-[11px] font-bold text-slate-800 tracking-wide mt-0.5">AUTHORIZED TRAVEL AGENT / PT. SYARIAH TRAVEL INDONESIA</p>
+                            <p id="out-agency-contact" class="text-[10.5px] text-slate-600 mt-0.5">WhatsApp: 0811-1011-0808 | Email: booking@syariahtravel.co.id</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                                <p id="out-agency-tagline" class="text-[10px] font-semibold text-emerald-800">Official Travel Itinerary &amp; E-Ticket</p>
+                                <span id="wrap-unique-no" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 border border-amber-300 text-[9.5px] font-bold text-amber-900">
+                                    No. Dok: <span id="out-unique-no" class="tracking-wider">ST-20261228-0001</span>
+                                </span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- TITLE STRIP -->
+                    <div class="flex items-center justify-between gap-2 pb-1">
+                        <h3 class="text-xs sm:text-sm font-extrabold tracking-wide text-slate-900 uppercase">Electronic Ticket / Itinerary Penerbangan</h3>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider shrink-0">
+                            <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Booking Confirmation
+                        </span>
+                    </div>
+
+                    <!-- BOOKING CODE (PNR) CARD -->
+                    <section class="border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                        <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-white" style="background-color: var(--brand-green);">
+                            <div class="flex items-baseline gap-2.5">
+                                <span class="text-xs font-medium text-emerald-100">Booking Code (PNR):</span>
+                                <span id="out-pnr" class="text-xl sm:text-2xl font-extrabold tracking-widest leading-none">FYLN6Y</span>
+                            </div>
+                        </div>
+                        <div class="px-5 py-2.5 flex flex-wrap items-center justify-between gap-4 bg-white text-xs">
+                            <div id="wrap-booking-date">
+                                <p class="text-[10px] text-slate-500 font-medium">Booking Date:</p>
+                                <p id="out-booking-date" class="font-bold text-slate-900">Tue, Dec 15, 2026</p>
+                            </div>
+                            <div class="sm:text-right">
+                                <p class="text-[10px] text-slate-500 font-medium">Status:</p>
+                                <p class="font-extrabold inline-flex items-center gap-1" style="color: var(--brand-green);">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    <span id="out-booking-status">CONFIRMED / ISSUED</span>
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- FLIGHT DETAILS CARD -->
+                    <section class="border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                        <div class="px-5 py-2 flex items-center justify-between border-b border-slate-200" style="background-color: var(--brand-green-light);">
+                            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Flight Details</h3>
+                            <span id="out-flight-type-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full text-white" style="background-color: var(--brand-green);">Direct flight</span>
+                        </div>
+                        <div id="out-segments-list" class="p-4 sm:p-5 space-y-4"></div>
+                    </section>
+
+                    <!-- PASSENGER DETAILS CARD -->
+                    <section class="border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                        <div class="px-5 py-2 border-b border-slate-200" style="background-color: var(--brand-green-light);">
+                            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Passenger Details</h3>
+                        </div>
+                        <div class="p-4">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-[11px] border border-slate-300 border-collapse">
+                                    <thead id="out-pax-thead"></thead>
+                                    <tbody id="out-pax-tbody"></tbody>
+                                </table>
+                            </div>
+                            <p class="text-[10px] text-slate-600 italic mt-2">*The passenger surname is highlighted in bold for identification purposes.</p>
+                        </div>
+                    </section>
+
+                    <!-- PRICE & PAYMENT DETAILS CARD -->
+                    <section id="sec-out-price" class="border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                        <div class="px-5 py-2 border-b border-slate-200" style="background-color: var(--brand-green-light);">
+                            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Price &amp; Payment Details</h3>
+                        </div>
+                        <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                            <div class="sm:col-span-7 sm:border-r border-slate-200 sm:pr-5 space-y-1.5 text-xs">
+                                <div class="flex items-center justify-between text-slate-700">
+                                    <span>Basic Fare:</span>
+                                    <span id="out-basic-fare" class="font-medium tabular-nums">IDR 310.000</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-700">
+                                    <span>Taxes &amp; Fees:</span>
+                                    <span id="out-taxes-fees" class="font-medium tabular-nums">IDR 541.929</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-700">
+                                    <span>Discount/Promo:</span>
+                                    <span id="out-discount" class="font-medium tabular-nums">IDR 0</span>
+                                </div>
+                                <div class="border-t border-slate-300 pt-2 mt-2 flex items-center justify-between">
+                                    <span class="text-sm font-extrabold text-slate-900">TOTAL PAID:</span>
+                                    <span id="out-total-paid" class="text-base font-extrabold tabular-nums" style="color: var(--brand-red);">IDR 851.929</span>
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-5 flex items-center justify-between sm:justify-end gap-4">
+                                <div>
+                                    <p class="text-[11px] font-medium text-slate-600">Payment Status:</p>
+                                    <p id="out-payment-status" class="text-sm sm:text-base font-extrabold mt-0.5" style="color: var(--brand-green);">PAID - LUNAS</p>
+                                </div>
+                                <div id="out-stamp-wrap" class="shrink-0">
+                                    <svg class="w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <path id="topArc" d="M 20,60 A 40,40 0 1,1 100,60" />
+                                            <path id="bottomArc" d="M 100,60 A 40,40 0 1,1 20,60" />
+                                        </defs>
+                                        <circle cx="60" cy="60" r="56" stroke="#0B4F30" stroke-width="2" fill="#F4FAF7"/>
+                                        <circle cx="60" cy="60" r="51" stroke="#0B4F30" stroke-width="1" stroke-dasharray="3 2"/>
+                                        <circle cx="60" cy="60" r="32" stroke="#0B4F30" stroke-width="1.5" fill="#FFFFFF"/>
+                                        <text font-size="9.5" font-weight="800" fill="#0B4F30" letter-spacing="1.2">
+                                            <textPath href="#topArc" startOffset="50%" text-anchor="middle">ISSUED BY</textPath>
+                                        </text>
+                                        <text font-size="8.5" font-weight="800" fill="#0B4F30" letter-spacing="0.8">
+                                            <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">SYARIAH TRAVEL</textPath>
+                                        </text>
+                                        <text x="15" y="64" font-size="10" fill="#C9A227">&#9733;</text>
+                                        <text x="95" y="64" font-size="10" fill="#C9A227">&#9733;</text>
+                                        <g transform="translate(36, 37) scale(0.42)">
+                                            <path d="M28 24 C45 24, 57 27, 60 37 C63 27, 75 24, 108 24 C102 31, 93 33, 81 33 C92 34, 98 36, 102 37 C94 42, 85 44, 72 42 C80 45, 84 47, 86 49 C76 50, 67 47, 60 42 C53 47, 44 50, 34 49 C36 47, 40 45, 48 42 C35 44, 26 42, 18 37 C22 36, 28 34, 39 33 C27 33, 18 31, 12 24 Z" fill="#D4AF37"/>
+                                            <path d="M51 54 L69 54 L64 96 L60 106 L56 96 Z" fill="#C99E20"/>
+                                            <path d="M10 8 C15 26, 28 38, 52 46 C72 52, 78 65, 68 80 C56 96, 36 96, 25 108 C25 94, 40 84, 54 74 C64 66, 60 56, 40 52 C20 47, 10 35, 8 20 C15 31, 26 37, 40 42 C24 35, 14 23, 10 8 Z" fill="#0B5F3A"/>
+                                            <path d="M68 48 C78 40, 93 41, 100 52 C94 50, 88 52, 83 60 C79 54, 74 50, 68 48 Z" fill="#0B5F3A"/>
+                                        </g>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- IMPORTANT INFORMATION & NOTES CARD -->
+                    <section id="sec-out-notes" class="border border-slate-300 rounded-xl overflow-hidden bg-white shadow-sm">
+                        <div class="px-5 py-2 border-b border-slate-200" style="background-color: var(--brand-green-light);">
+                            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Important Information &amp; Notes</h3>
+                        </div>
+                        <ul id="out-notes-list" class="p-4 sm:px-6 list-disc list-inside space-y-1 text-[11px] text-slate-800 leading-relaxed"></ul>
+                    </section>
+
+                </div>
+
+                <!-- SOLID DARK GREEN FOOTER -->
+                <footer class="w-full px-6 py-3 text-center text-white text-[11px] font-medium tracking-wide" style="background-color: var(--brand-green);">
+                    <span id="out-footer-text">Thank you for traveling with Syariah Travel | Customer Support: 0811 1011 0808 | www.syariahtravel.co.id</span>
+                </footer>
+            </article>
+
+        </section>
+    </main>
+
+    <!-- MODAL: Drive / Apps Script Settings -->
+    <div id="modal-settings" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 flex items-center justify-between text-white shrink-0" style="background-color: var(--brand-green);">
+                <div>
+                    <h3 class="text-sm font-bold">Server Penyimpanan Google Drive</h3>
+                    <p class="text-[11px] text-emerald-100">Sinkronisasi berkas <code class="font-mono">syariah_travel_database.json</code> via Apps Script</p>
+                </div>
+                <button type="button" data-close-modal="modal-settings" class="text-white/80 hover:text-white text-lg font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 overflow-y-auto custom-scroll space-y-3.5 text-xs">
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-emerald-950">Folder Drive Tujuan: <code class="font-mono">1Zx8ehq9zOs-ed8Z7E5hGPkrL90R_fOhM</code></p>
+                        <p id="cfg-last-sync" class="text-[10.5px] text-emerald-800 mt-0.5">Belum pernah sinkron</p>
+                    </div>
+                    <a href="https://drive.google.com/drive/folders/1Zx8ehq9zOs-ed8Z7E5hGPkrL90R_fOhM?usp=sharing" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 font-semibold hover:bg-emerald-100">Buka Folder &rarr;</a>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="cfg-webapp-url" class="block font-semibold text-slate-700">Google Apps Script Web App URL (Server E-Ticket Baru)</label>
+                        <button type="button" id="btn-fill-default-url" class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-900 font-semibold text-[10.5px] cursor-pointer hover:bg-emerald-100">Reset Endpoint Baru</button>
+                    </div>
+                    <input type="url" id="cfg-webapp-url" placeholder="https://script.google.com/macros/s/SERVER_ETICKET_BARU/exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20">
+                    <p class="text-[10.5px] text-slate-500 mt-1">Server terpisah khusus E-Ticket (<code class="font-mono">syariah_travel_eticket_database.json</code>). Kosongkan / putuskan untuk arsip lokal saja.</p>
+                </div>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="cfg-auto-sync" checked class="w-4 h-4 rounded accent-emerald-800">
+                    <span>Auto-Sync ke Google Drive (otomatis kirim saat simpan/ubah &amp; muat saat dibuka)</span>
+                </label>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-test-drive" class="px-3.5 py-2 rounded-lg text-white font-semibold cursor-pointer hover:opacity-90" style="background-color: var(--brand-green);">Simpan &amp; Tes Koneksi</button>
+                    <button type="button" id="btn-pull-drive" class="px-3.5 py-2 rounded-lg bg-sky-50 border border-sky-300 text-sky-900 font-semibold cursor-pointer hover:bg-sky-100">Ambil Data dari Drive</button>
+                    <button type="button" id="btn-disconnect-drive" class="px-3.5 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold cursor-pointer hover:bg-rose-100">Putuskan</button>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-800">Kode Google Apps Script (Folder JSON Database)</span>
+                        <button type="button" id="btn-copy-gas" class="px-2.5 py-1 rounded bg-emerald-700 text-white font-semibold text-[10.5px] cursor-pointer hover:bg-emerald-800">Salin Kode</button>
+                    </div>
+                    <textarea id="gas-code-preview" readonly rows="7" class="w-full p-2 rounded-lg bg-slate-900 text-emerald-200 font-mono text-[10px] leading-relaxed"></textarea>
+                </div>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+                <button type="button" data-close-modal="modal-settings" class="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg cursor-pointer">Tutup</button>
+                <button type="button" id="btn-save-settings" class="px-4 py-2 text-xs font-semibold text-white rounded-lg cursor-pointer hover:opacity-90" style="background-color: var(--brand-green);">Simpan Pengaturan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Ticket History & Load from Drive / Local -->
+    <div id="modal-history" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 flex items-center justify-between text-white shrink-0" style="background-color: var(--brand-green);">
+                <div>
+                    <h3 class="text-sm font-bold">Riwayat &amp; Muat E-Ticket</h3>
+                    <p id="history-subtitle" class="text-[11px] text-emerald-100">Sumber: Penyimpanan Lokal (localStorage)</p>
+                </div>
+                <button type="button" data-close-modal="modal-history" class="text-white/80 hover:text-white text-lg font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+            <div class="p-4 border-b border-slate-200 flex flex-wrap items-center gap-2 bg-slate-50 shrink-0">
+                <input type="text" id="history-search" placeholder="Cari PNR, No. Dokumen, nama penumpang, atau rute (CGK, SUB, DPS)..." class="flex-1 min-w-[200px] px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none">
+                <button type="button" id="btn-export-json" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 cursor-pointer">Export JSON</button>
+                <label class="px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 cursor-pointer">
+                    <span>Import JSON</span>
+                    <input type="file" id="input-import-json" accept="application/json,.json" class="hidden">
+                </label>
+                <button type="button" id="btn-refresh-history" class="px-3 py-2 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-lg hover:bg-emerald-100 cursor-pointer">Refresh</button>
+            </div>
+            <div id="history-list" class="p-4 overflow-y-auto custom-scroll space-y-2.5 flex-1 text-xs">
+                <!-- Rendered by JS -->
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+                <span>Klik <strong>Muat &amp; Edit</strong> atau <strong>Cetak Ulang</strong> untuk mencetak ulang tiket A4.</span>
+                <button type="button" data-close-modal="modal-history" class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg cursor-pointer">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const STORAGE_CFG_KEY = "syariah_travel_eticket_server_v1";
+            const STORAGE_TICKETS_KEY = "syariah_travel_tickets_local_v1";
+            const DRIVE_FOLDER_ID = "1Zx8ehq9zOs-ed8Z7E5hGPkrL90R_fOhM";
+            const DRIVE_DB_FILENAME = "syariah_travel_eticket_database.json";
+            const DEFAULT_DRIVE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJLQ9Kj8YFKTrv4tXm4EPHJAQUphYRAC7kwMr6Cdgmy1ym93vxOTldK9u5LYK80anR/exec";
+            const SERVER_PROFILE_ID = "eticket_dedicated_v2";
+
+            const APPS_SCRIPT_TEMPLATE = `const FOLDER_ID = '${DRIVE_FOLDER_ID}';
+const FILE_NAME = '${DRIVE_DB_FILENAME}';
+const SERVER_PROFILE = '${SERVER_PROFILE_ID}';
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrFindFile(folder) {
+  const files = folder.getFilesByName(FILE_NAME);
+  return files.hasNext() ? files.next() : null;
+}
+
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'load';
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const file = getOrFindFile(folder);
+    if (action === 'ping') {
+      return jsonResponse({ ok: true, serverProfile: SERVER_PROFILE, folderId: FOLDER_ID, folderName: folder.getName(), fileExists: !!file, fileName: FILE_NAME });
+    }
+    if (!file) return jsonResponse({ ok: true, serverProfile: SERVER_PROFILE, found: false, folderName: folder.getName(), fileName: FILE_NAME });
+    const data = JSON.parse(file.getBlob().getDataAsString('UTF-8'));
+    return jsonResponse({ ok: true, serverProfile: SERVER_PROFILE, found: true, folderName: folder.getName(), fileName: FILE_NAME, updatedAt: file.getLastUpdated().toISOString(), data });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message || String(err) });
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const folder = DriveApp.getFolderById(FOLDER_ID);
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    payload.serverProfile = SERVER_PROFILE;
+    payload.serverSavedAt = new Date().toISOString();
+    const text = JSON.stringify(payload, null, 2);
+    let file = getOrFindFile(folder);
+    if (file) file.setContent(text);
+    else file = folder.createFile(FILE_NAME, text, MimeType.PLAIN_TEXT);
+    return jsonResponse({ ok: true, serverProfile: SERVER_PROFILE, folderName: folder.getName(), fileId: file.getId(), fileName: file.getName(), updatedAt: payload.serverSavedAt });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message || String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}`;
+
+            // DOM Helpers
+            function byId(id) { return document.getElementById(id); }
+            function getVal(id, fallback = "") { const el = byId(id); return el ? el.value : fallback; }
+            function setVal(id, val) { const el = byId(id); if (el) el.value = val; }
+            function isChecked(id) { const el = byId(id); return el ? Boolean(el.checked) : false; }
+            function setText(id, text) { const el = byId(id); if (el) el.textContent = text; }
+            function setHtml(id, html) { const el = byId(id); if (el) el.innerHTML = html; }
+            function setVisible(id, visible, mode = "block") { const el = byId(id); if (el) el.style.display = visible ? mode : "none"; }
+            function escapeHtml(str) {
+                const div = document.createElement("div");
+                div.textContent = str == null ? "" : String(str);
+                return div.innerHTML;
+            }
+            function formatIDR(num) {
+                const n = parseInt(num, 10) || 0;
+                const sign = n < 0 ? "-" : "";
+                return `${sign}IDR ${Math.abs(n).toLocaleString("id-ID")}`;
+            }
+            function formatPassengerName(title, fullName) {
+                const cleanTitle = (title || "").trim();
+                const trimmed = (fullName || "").trim();
+                if (!trimmed) return escapeHtml(cleanTitle);
+                const parts = trimmed.split(/\s+/);
+                const last = parts.pop();
+                const prefix = cleanTitle ? `${escapeHtml(cleanTitle)} ` : "";
+                const first = parts.length > 0 ? `${escapeHtml(parts.join(" "))} ` : "";
+                return `${prefix}${first}<strong>${escapeHtml(last)}</strong>`;
+            }
+            function generateUniqueDocNo() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, "0");
+                const d = String(now.getDate()).padStart(2, "0");
+                const rand = String(Math.floor(1000 + Math.random() * 9000));
+                return `ST-${y}${m}${d}-${rand}`;
+            }
+
+            // Date Picker Helpers (ISO <-> Formatted E-Ticket Date)
+            const MONTHS_SHORT_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const DAYS_SHORT_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            const DAYS_LONG_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+            function parseIsoDateLocal(isoStr) {
+                const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoStr || "").trim());
+                if (!match) return null;
+                const y = parseInt(match[1], 10);
+                const m = parseInt(match[2], 10) - 1;
+                const d = parseInt(match[3], 10);
+                const dt = new Date(y, m, d);
+                if (dt.getFullYear() !== y || dt.getMonth() !== m || dt.getDate() !== d) return null;
+                return dt;
+            }
+            function toIsoDateLocal(dt) {
+                if (!(dt instanceof Date) || Number.isNaN(dt.getTime())) return "";
+                const y = dt.getFullYear();
+                const m = String(dt.getMonth() + 1).padStart(2, "0");
+                const d = String(dt.getDate()).padStart(2, "0");
+                return `${y}-${m}-${d}`;
+            }
+            function formatBookingDateEn(isoStr) {
+                const dt = parseIsoDateLocal(isoStr);
+                if (!dt) return "";
+                return `${DAYS_SHORT_EN[dt.getDay()]}, ${MONTHS_SHORT_EN[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
+            }
+            function formatFlightDateEn(isoStr) {
+                const dt = parseIsoDateLocal(isoStr);
+                if (!dt) return "";
+                return `${DAYS_LONG_EN[dt.getDay()]}, ${dt.getDate()} ${MONTHS_SHORT_EN[dt.getMonth()]} ${dt.getFullYear()}`;
+            }
+            function parseTextDateToIso(textStr) {
+                const raw = String(textStr || "").trim();
+                if (!raw) return "";
+                if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+                const parsed = new Date(raw);
+                if (!Number.isNaN(parsed.getTime())) return toIsoDateLocal(parsed);
+                return "";
+            }
+            function syncBookingDatePickerFromText() {
+                const picker = byId("in-booking-date-picker");
+                if (!picker) return;
+                picker.value = parseTextDateToIso(getVal("in-booking-date"));
+            }
+
+            // Toast helper (replaces alert)
+            let toastTimer = null;
+            function showToast(msg, type = "success") {
+                const banner = byId("toast-banner");
+                const text = byId("toast-message");
+                if (!banner || !text) return;
+                text.textContent = msg;
+                banner.className = "no-print fixed bottom-5 right-5 z-50 max-w-md px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center gap-2.5 transition-all " +
+                    (type === "error"
+                        ? "bg-red-50 text-red-900 border-red-300"
+                        : type === "info"
+                            ? "bg-amber-50 text-amber-900 border-amber-300"
+                            : "bg-emerald-900 text-white border-emerald-700");
+                banner.classList.remove("hidden");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => banner.classList.add("hidden"), 3800);
+            }
+
+            // Drive Config Helpers
+            let driveSyncTimer = null;
+            let isDriveSyncing = false;
+            let pendingDrivePush = false;
+            let hasHydratedFromDrive = false;
+
+            function loadDriveConfig() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_CFG_KEY);
+                    if (!raw) {
+                        return {
+                            webAppUrl: DEFAULT_DRIVE_SCRIPT_URL,
+                            autoSync: true,
+                            lastSyncAt: "",
+                            folderName: "",
+                            disconnectedByUser: false,
+                            serverProfile: SERVER_PROFILE_ID
+                        };
+                    }
+                    const parsed = JSON.parse(raw);
+                    const disconnectedByUser = Boolean(parsed.disconnectedByUser);
+                    const savedUrl = String(parsed.webAppUrl || "").trim();
+                    const isPlaceholder = savedUrl.includes("PLACEHOLDER");
+                    const resolvedUrl = isPlaceholder ? DEFAULT_DRIVE_SCRIPT_URL : (savedUrl || (disconnectedByUser ? "" : DEFAULT_DRIVE_SCRIPT_URL));
+                    return {
+                        webAppUrl: resolvedUrl,
+                        autoSync: resolvedUrl ? (parsed.autoSync === undefined ? true : Boolean(parsed.autoSync)) : false,
+                        lastSyncAt: String(parsed.lastSyncAt || ""),
+                        folderName: String(parsed.folderName || ""),
+                        disconnectedByUser: disconnectedByUser && !resolvedUrl,
+                        serverProfile: SERVER_PROFILE_ID
+                    };
+                } catch (_) {
+                    return { webAppUrl: DEFAULT_DRIVE_SCRIPT_URL, autoSync: true, lastSyncAt: "", folderName: "", disconnectedByUser: false, serverProfile: SERVER_PROFILE_ID };
+                }
+            }
+            function saveDriveConfig(cfg) {
+                localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
+                updateDriveBadge();
+            }
+            function formatSyncTime(iso) {
+                if (!iso) return "Belum pernah sinkron";
+                const dt = new Date(iso);
+                if (Number.isNaN(dt.getTime())) return iso;
+                return "Sinkron: " + dt.toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+            }
+            function updateDriveBadge(state = null, labelOverride = "") {
+                const cfg = loadDriveConfig();
+                const badge = byId("drive-mode-badge");
+                const dot = byId("drive-status-dot");
+                const sub = byId("drive-sync-subtitle");
+                const lastSyncEl = byId("cfg-last-sync");
+                const autoSaveEl = byId("drive-autosave-indicator");
+
+                if (lastSyncEl) lastSyncEl.textContent = formatSyncTime(cfg.lastSyncAt);
+                if (autoSaveEl) {
+                    const active = Boolean(cfg.webAppUrl && cfg.autoSync);
+                    autoSaveEl.textContent = state === "syncing" ? "Auto-Saving..." : (active ? "Auto-Save ON" : "Auto-Save OFF");
+                    autoSaveEl.className = "hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 " +
+                        (state === "syncing"
+                            ? "bg-sky-50 text-sky-800 border-sky-200"
+                            : active
+                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                : "bg-slate-100 text-slate-600 border-slate-200");
+                }
+                if (sub) {
+                    const folderPart = cfg.folderName ? `Folder: ${cfg.folderName}` : `DB: ${DRIVE_DB_FILENAME}`;
+                    sub.textContent = cfg.webAppUrl
+                        ? `Direct & Transit • ${folderPart} • ${formatSyncTime(cfg.lastSyncAt)}`
+                        : "Direct & Transit • Arsip Lokal • Siap Cetak A4 PDF";
+                }
+
+                if (!badge) return;
+                if (state === "syncing") {
+                    badge.textContent = labelOverride || "Sinkronisasi...";
+                    badge.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 shrink-0";
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0";
+                } else if (state === "error") {
+                    badge.textContent = labelOverride || "Drive (Gagal)";
+                    badge.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0";
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
+                } else if (cfg.webAppUrl && cfg.webAppUrl.trim()) {
+                    badge.textContent = labelOverride || "Drive Connected";
+                    badge.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0";
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 shrink-0";
+                } else {
+                    badge.textContent = labelOverride || "Lokal (Demo)";
+                    badge.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 shrink-0";
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-400 shrink-0";
+                }
+            }
+            function buildCloudDatabasePayload() {
+                return {
+                    app: "SYARIAH TRAVEL E-TICKET",
+                    serverProfile: SERVER_PROFILE_ID,
+                    folderId: DRIVE_FOLDER_ID,
+                    fileName: DRIVE_DB_FILENAME,
+                    updatedAt: new Date().toISOString(),
+                    tickets: getLocalTickets(),
+                    currentTicket: buildTicketPayload()
+                };
+            }
+            function scheduleAutoPushToDrive(delayMs = 900) {
+                const cfg = loadDriveConfig();
+                if (!cfg.webAppUrl || !cfg.autoSync) return;
+                clearTimeout(driveSyncTimer);
+                driveSyncTimer = setTimeout(() => {
+                    pushDatabaseToDrive(true);
+                }, delayMs);
+            }
+            async function pushDatabaseToDrive(silent = false) {
+                const cfg = loadDriveConfig();
+                if (!cfg.webAppUrl || !cfg.webAppUrl.trim()) {
+                    if (!silent) showToast("Atur URL Web App Google Drive di menu Drive terlebih dahulu.", "info");
+                    return false;
+                }
+                if (isDriveSyncing) {
+                    pendingDrivePush = true;
+                    return false;
+                }
+                isDriveSyncing = true;
+                pendingDrivePush = false;
+                updateDriveBadge("syncing", "Menyimpan...");
+                try {
+                    const payload = buildCloudDatabasePayload();
+                    const res = await fetch(cfg.webAppUrl.trim(), {
+                        method: "POST",
+                        redirect: "follow",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (data && data.ok === false) throw new Error(data.error || "Gagal menyimpan ke Drive");
+                    cfg.lastSyncAt = data.updatedAt || new Date().toISOString();
+                    if (data.folderName) cfg.folderName = data.folderName;
+                    saveDriveConfig(cfg);
+                    updateDriveBadge("connected");
+                    if (!silent) showToast(`Database (${payload.tickets.length} tiket) tersimpan ke Google Drive.`, "success");
+                    return true;
+                } catch (err) {
+                    updateDriveBadge("error");
+                    if (!silent) showToast("Gagal sinkron Drive (" + err.message + "). Arsip lokal tetap aman.", "error");
+                    return false;
+                } finally {
+                    isDriveSyncing = false;
+                    if (pendingDrivePush) {
+                        pendingDrivePush = false;
+                        scheduleAutoPushToDrive(400);
+                    }
+                }
+            }
+            async function pullDatabaseFromDrive(silent = false) {
+                const cfg = loadDriveConfig();
+                if (!cfg.webAppUrl || !cfg.webAppUrl.trim()) {
+                    if (!silent) showToast("URL Web App Google Drive belum diatur.", "info");
+                    return false;
+                }
+                if (isDriveSyncing) return false;
+                isDriveSyncing = true;
+                updateDriveBadge("syncing", "Mengambil...");
+                try {
+                    const url = new URL(cfg.webAppUrl.trim());
+                    url.searchParams.set("action", "load");
+                    const res = await fetch(url.toString(), { method: "GET", redirect: "follow" });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (!data || !data.ok) throw new Error(data && data.error ? data.error : "Gagal memuat dari Drive");
+                    if (data.folderName) cfg.folderName = data.folderName;
+                    if (data.found && data.data) {
+                        const incoming = Array.isArray(data.data.tickets) ? data.data.tickets : [];
+                        if (incoming.length) {
+                            localStorage.setItem(STORAGE_TICKETS_KEY, JSON.stringify(incoming.slice(0, 200)));
+                            updateArchiveBadge();
+                        }
+                        if (data.data.currentTicket) {
+                            applyTicketPayload(data.data.currentTicket, { skipAutoSave: true });
+                        }
+                    }
+                    hasHydratedFromDrive = true;
+                    cfg.lastSyncAt = data.updatedAt || new Date().toISOString();
+                    saveDriveConfig(cfg);
+                    updateDriveBadge("connected");
+                    if (!byId("modal-history")?.classList.contains("hidden")) fetchHistoryList();
+                    if (!silent) showToast("Data berhasil diambil dari Google Drive.", "success");
+                    return true;
+                } catch (err) {
+                    updateDriveBadge("error");
+                    if (!silent) showToast("Gagal ambil data dari Drive: " + err.message, "error");
+                    return false;
+                } finally {
+                    isDriveSyncing = false;
+                }
+            }
+            async function testDriveConnection() {
+                const url = getVal("cfg-webapp-url").trim();
+                if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url)) {
+                    showToast("URL harus berupa Web App Google Apps Script berakhiran /exec.", "error");
+                    return;
+                }
+                const cfg = loadDriveConfig();
+                cfg.webAppUrl = url;
+                cfg.autoSync = isChecked("cfg-auto-sync");
+                cfg.disconnectedByUser = false;
+                saveDriveConfig(cfg);
+                updateDriveBadge("syncing", "Tes Koneksi...");
+                try {
+                    const pingUrl = new URL(url);
+                    pingUrl.searchParams.set("action", "ping");
+                    const res = await fetch(pingUrl.toString(), { method: "GET", redirect: "follow" });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (!data || !data.ok) throw new Error(data && data.error ? data.error : "Respons tidak valid");
+                    cfg.folderName = data.folderName || "";
+                    saveDriveConfig(cfg);
+                    updateDriveBadge("connected");
+                    if (data.fileExists) {
+                        showToast(`Terhubung ke "${cfg.folderName}". Mengambil data Drive...`, "success");
+                        await pullDatabaseFromDrive(true);
+                    } else {
+                        showToast(`Terhubung ke "${cfg.folderName}". Menyimpan database awal...`, "success");
+                        await pushDatabaseToDrive(false);
+                    }
+                } catch (err) {
+                    updateDriveBadge("error");
+                    showToast("Koneksi gagal: " + err.message, "error");
+                }
+            }
+
+            function getLocalTickets() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_TICKETS_KEY);
+                    return raw ? JSON.parse(raw) : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+            function saveLocalTicket(entry) {
+                const list = getLocalTickets();
+                const idx = list.findIndex(item => item.payload && item.payload.uniqueNo === entry.payload.uniqueNo);
+                if (idx >= 0) {
+                    list[idx] = entry;
+                } else {
+                    list.unshift(entry);
+                }
+                localStorage.setItem(STORAGE_TICKETS_KEY, JSON.stringify(list.slice(0, 200)));
+                updateArchiveBadge();
+                scheduleAutoPushToDrive();
+            }
+            function deleteLocalTicket(uniqueNo) {
+                const list = getLocalTickets().filter(item => !(item.payload && item.payload.uniqueNo === uniqueNo));
+                localStorage.setItem(STORAGE_TICKETS_KEY, JSON.stringify(list));
+                updateArchiveBadge();
+                scheduleAutoPushToDrive();
+            }
+            function updateArchiveBadge() {
+                const badge = byId("archive-count-badge");
+                if (badge) badge.textContent = String(getLocalTickets().length);
+            }
+            function saveCurrentTicketSnapshot() {
+                const payload = buildTicketPayload();
+                if (!payload.uniqueNo) payload.uniqueNo = generateUniqueDocNo();
+                payload.savedAt = new Date().toISOString();
+                setVal("in-unique-no", payload.uniqueNo);
+                const exists = getLocalTickets().some(item => item.payload && item.payload.uniqueNo === payload.uniqueNo);
+                saveLocalTicket({
+                    timestamp: payload.savedAt,
+                    driveUrl: "",
+                    source: "local",
+                    payload
+                });
+                renderPreview();
+                showToast(exists ? `Tiket ${payload.uniqueNo} diperbarui di arsip.` : `Tiket ${payload.uniqueNo} disimpan ke arsip.`, "success");
+            }
+            function exportArchiveJson() {
+                const data = {
+                    exportedAt: new Date().toISOString(),
+                    app: "syariah-travel-eticket",
+                    tickets: getLocalTickets()
+                };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `arsip-eticket-syariah-travel-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast("Arsip tiket berhasil diekspor (JSON).", "success");
+            }
+            function importArchiveJson(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(String(reader.result || "{}"));
+                        const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tickets) ? parsed.tickets : []);
+                        let importedCount = 0;
+                        incoming.forEach(item => {
+                            const payload = item && item.payload ? item.payload : item;
+                            if (payload && (payload.uniqueNo || payload.pnr)) {
+                                if (!payload.uniqueNo) payload.uniqueNo = generateUniqueDocNo();
+                                saveLocalTicket({
+                                    timestamp: item.timestamp || payload.savedAt || new Date().toISOString(),
+                                    driveUrl: item.driveUrl || "",
+                                    source: "local",
+                                    payload
+                                });
+                                importedCount++;
+                            }
+                        });
+                        updateArchiveBadge();
+                        fetchHistoryList();
+                        showToast(`${importedCount} tiket berhasil diimpor ke arsip.`, "success");
+                    } catch (err) {
+                        showToast("File JSON tidak valid: " + err.message, "error");
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            // Airline Database (Citilink strictly without Garuda Indonesia Group)
+            const AIRLINES = {
+                garuda: { name: "Garuda Indonesia", color: "#002D72", prefix: "GA", logo: "https://awsimages.detik.net.id/customthumb/2009/07/23/4/Garuda-Logo-Vertical-dalam.jpg?w=600&q=90" },
+                citilink: { name: "Citilink", color: "#009E4F", prefix: "QG", logo: "https://i.pinimg.com/736x/16/3e/e3/163ee3ef17959b0b2e4b88ae590ff9a5.jpg" },
+                sriwijaya: { name: "Sriwijaya Air", color: "#1D4ED8", prefix: "SJ", logo: "https://upload.wikimedia.org/wikipedia/commons/f/f4/Sriwijaya_air.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=original" },
+                lion: { name: "Lion Air", color: "#E31837", prefix: "JT", logo: "https://images.seeklogo.com/logo-png/30/2/lion-air-logo-png_seeklogo-306266.png" },
+                superairjet: { name: "Super Air Jet", color: "#D97706", prefix: "IU", logo: "https://backend.injourneyairports.id/api/files/REGION2/DPS/airlines/super_jet_208d49bd_1785125854.png" },
+                batik: { name: "Batik Air", color: "#6B21A8", prefix: "ID", logo: "https://www.simasrim.com/assets/img/batikair.svg" },
+                pelita: { name: "Pelita Air", color: "#0E7490", prefix: "IP", logo: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh13jx2mOM6KIhI7WMr3W2wVE-78yaeanBTZ2w0mTu0kJLkbNPSNMThGPDcEZm2ll6gVwwU2axaBlQ6Oxn0LDFBjJN0AfDRzgXO1NrUYOrD9lsReIHNHT02PlnzirV5XGUTHA8bpD6w_5GRRoQnpvpOxjTDAguJi0MQuL65azaNKPSriFducmKECsJL/w1200-h630-p-k-no-nu/67129139_342107686698288_7193009037460373504_n.png" },
+                airasia: { name: "AirAsia", color: "#E11D48", prefix: "QZ", logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9UpxPB-1OtS0j6BLva3vU9gSzYgu-PGv7MW_hY19OqQ&s=10" },
+                nam: { name: "NAM Air", color: "#1E3A8A", prefix: "IN", logo: "https://upload.wikimedia.org/wikipedia/commons/4/4d/LOGO_NAM_HORIZONTAL.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=original" },
+                custom: { name: "Custom", color: "#0B4F30", prefix: "XX" }
+            };
+
+            let isTransit = false;
+            let segments = [];
+            let passengers = [];
+
+            function defaultSegment1() {
+                return {
+                    airlineKey: "citilink", customAirline: "", date: "Friday, 18 Dec 2026", flightNo: "QG 992",
+                    aircraft: "Airbus A320", flightClass: "Economy (Promo)", depTime: "16:30", depCode: "CGK",
+                    depCity: "Jakarta", depTerminal: "Soekarno-Hatta Terminal 1C Domestic", arrTime: "17:15",
+                    arrCode: "TKG", arrCity: "Tanjung Karang", arrTerminal: "Raden Inten II Domestic Terminal",
+                    duration: "0h 45m", layoverDuration: "1j 30m"
+                };
+            }
+            function defaultSegment2() {
+                return {
+                    airlineKey: "citilink", customAirline: "", date: "Friday, 18 Dec 2026", flightNo: "QG 652",
+                    aircraft: "Airbus A320", flightClass: "Economy (Promo)", depTime: "18:45", depCode: "SUB",
+                    depCity: "Surabaya", depTerminal: "Juanda Terminal 1 Domestic", arrTime: "20:55",
+                    arrCode: "DPS", arrCity: "Denpasar", arrTerminal: "Ngurah Rai Domestic Terminal",
+                    duration: "1h 10m", layoverDuration: "1j 15m"
+                };
+            }
+
+            function buildTicketPayload() {
+                const basic = parseInt(getVal("in-basic-fare", "0"), 10) || 0;
+                const taxes = parseInt(getVal("in-taxes-fees", "0"), 10) || 0;
+                const discount = Math.abs(parseInt(getVal("in-discount", "0"), 10) || 0);
+                const totalPaid = Math.max(0, basic + taxes - discount);
+                const cfg = loadDriveConfig();
+
+                return {
+                    token: cfg.apiToken || "",
+                    agencyName: getVal("in-agency-name"),
+                    agencySub: getVal("in-agency-sub"),
+                    agencyContact: getVal("in-agency-contact"),
+                    agencyTagline: getVal("in-agency-tagline"),
+                    footerText: getVal("in-footer-text"),
+                    uniqueNo: getVal("in-unique-no").trim().toUpperCase(),
+                    pnr: getVal("in-pnr").trim().toUpperCase(),
+                    bookingDate: getVal("in-booking-date").trim(),
+                    bookingStatus: getVal("in-booking-status"),
+                    refLabel: getVal("in-ref-label"),
+                    basicFare: basic,
+                    taxesFees: taxes,
+                    discount: discount,
+                    totalPaid: totalPaid,
+                    paymentStatus: getVal("in-payment-status"),
+                    notes: getVal("in-notes"),
+                    isTransit: isTransit,
+                    segments: isTransit ? segments : [segments[0]],
+                    passengers: passengers,
+                    visibility: {
+                        uniqueNo: isChecked("vis-unique-no"),
+                        refNo: isChecked("vis-ref-no"),
+                        bookingDate: isChecked("vis-booking-date"),
+                        aircraft: isChecked("vis-aircraft"),
+                        terminal: isChecked("vis-terminal"),
+                        seat: isChecked("vis-seat"),
+                        baggage: isChecked("vis-baggage"),
+                        price: isChecked("vis-price"),
+                        stamp: isChecked("vis-stamp"),
+                        notes: isChecked("vis-notes")
+                    }
+                };
+            }
+
+            function applyTicketPayload(p, opts = {}) {
+                if (!p) return;
+                setVal("in-agency-name", p.agencyName || "SYARIAH TRAVEL");
+                setVal("in-agency-sub", p.agencySub || "AUTHORIZED TRAVEL AGENT / PT. SYARIAH TRAVEL INDONESIA");
+                setVal("in-agency-contact", p.agencyContact || "WhatsApp: 0811-1011-0808 | Email: booking@syariahtravel.co.id");
+                setVal("in-agency-tagline", p.agencyTagline || "Official Travel Itinerary & E-Ticket");
+                setVal("in-footer-text", p.footerText || "Thank you for traveling with Syariah Travel | Customer Support: 0811 1011 0808 | www.syariahtravel.co.id");
+                setVal("in-unique-no", p.uniqueNo || generateUniqueDocNo());
+                setVal("in-pnr", p.pnr || "FYLN6Y");
+                setVal("in-booking-date", p.bookingDate || "");
+                syncBookingDatePickerFromText();
+                setVal("in-booking-status", p.bookingStatus || "CONFIRMED / ISSUED");
+                setVal("in-ref-label", p.refLabel || "Reference Number");
+
+                isTransit = Boolean(p.isTransit);
+                segments = Array.isArray(p.segments) && p.segments.length ? JSON.parse(JSON.stringify(p.segments)) : [defaultSegment1()];
+                passengers = Array.isArray(p.passengers) && p.passengers.length
+                    ? JSON.parse(JSON.stringify(p.passengers)).map(x => ({ baggage: "20 kg", ...x }))
+                    : [{ title: "MS", name: "Mery Rakhmawani", refNo: "111423273014", route: "CGK - TKG", seat: "Open", baggage: "20 kg" }];
+
+                setVal("in-basic-fare", p.basicFare ?? 310000);
+                setVal("in-taxes-fees", p.taxesFees ?? 541929);
+                setVal("in-discount", p.discount ?? 0);
+                setVal("in-payment-status", p.paymentStatus || "PAID - LUNAS");
+                setVal("in-notes", p.notes || "");
+
+                const vis = p.visibility || {};
+                const mapVis = [
+                    ["vis-unique-no", vis.uniqueNo],
+                    ["vis-ref-no", vis.refNo],
+                    ["vis-booking-date", vis.bookingDate],
+                    ["vis-aircraft", vis.aircraft],
+                    ["vis-terminal", vis.terminal],
+                    ["vis-seat", vis.seat],
+                    ["vis-baggage", vis.baggage],
+                    ["vis-price", vis.price],
+                    ["vis-stamp", vis.stamp],
+                    ["vis-notes", vis.notes]
+                ];
+                mapVis.forEach(([id, val]) => {
+                    const el = byId(id);
+                    if (el) el.checked = val === undefined ? true : Boolean(val);
+                });
+
+                updateModeButtons();
+                renderSegmentsForm();
+                renderPassengersForm();
+                renderPreview({ skipAutoSave: Boolean(opts.skipAutoSave) });
+            }
+
+            async function fetchHistoryList() {
+                const listEl = byId("history-list");
+                const subEl = byId("history-subtitle");
+                const q = (getVal("history-search") || "").toLowerCase().trim();
+                const cfg = loadDriveConfig();
+
+                if (listEl) listEl.innerHTML = `<div class="text-center py-8 text-slate-500">Memuat riwayat tiket...</div>`;
+
+                let items = getLocalTickets();
+                let sourceLabel = "Penyimpanan Lokal (localStorage)";
+
+                if (cfg.webAppUrl && cfg.webAppUrl.trim()) {
+                    try {
+                        const url = new URL(cfg.webAppUrl.trim());
+                        if (q) url.searchParams.set("q", q);
+                        if (cfg.apiToken) url.searchParams.set("token", cfg.apiToken);
+                        const res = await fetch(url.toString());
+                        const data = await res.json();
+                        if (data && data.ok && Array.isArray(data.tickets)) {
+                            items = data.tickets.map(t => ({ ...t, source: "drive" }));
+                            sourceLabel = "Google Drive / Sheets";
+                        }
+                    } catch (_) {
+                        sourceLabel = "Lokal (Fallback — gagal fetch Drive)";
+                    }
+                }
+
+                if (subEl) subEl.textContent = `Sumber: ${sourceLabel}`;
+
+                const filtered = items.filter(item => {
+                    const p = item.payload || {};
+                    const pax = (p.passengers || []).map(x => x.name || "").join(" ");
+                    const routes = (p.segments || []).map(s => `${s.depCode || ""} ${s.arrCode || ""} ${s.depCity || ""} ${s.arrCity || ""}`).join(" ");
+                    const hay = `${p.uniqueNo || ""} ${p.pnr || ""} ${pax} ${routes}`.toLowerCase();
+                    return !q || hay.includes(q);
+                });
+
+                if (!listEl) return;
+                if (!filtered.length) {
+                    listEl.innerHTML = `<div class="text-center py-8 text-slate-500">Tidak ada tiket tersimpan yang cocok.</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = "";
+                filtered.forEach((item, idx) => {
+                    const p = item.payload || {};
+                    const paxText = (p.passengers || []).map(x => `${x.title || ""} ${x.name || ""}`.trim()).filter(Boolean).join(", ") || "-";
+                    const routeText = (p.segments || []).map(s => `${(s.depCode || "").toUpperCase()}-${(s.arrCode || "").toUpperCase()}`).join(" / ") || "-";
+                    const savedDate = item.timestamp ? new Date(item.timestamp).toLocaleString("id-ID") : "-";
+
+                    const card = document.createElement("div");
+                    card.className = "p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+                    card.innerHTML = `
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-extrabold text-sm text-slate-900 tracking-wider">PNR: ${escapeHtml(p.pnr || "-")}</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-300 text-[10px] font-bold text-amber-900">${escapeHtml(p.uniqueNo || "-")}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.source === "drive" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}">${item.source === "drive" ? "Drive" : "Lokal"}</span>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(paxText)}</p>
+                            <p class="text-[11px] text-slate-600">Rute: <strong>${escapeHtml(routeText)}</strong> &bull; Total: <strong class="text-red-700">${escapeHtml(formatIDR(p.totalPaid || 0))}</strong> &bull; ${escapeHtml(savedDate)}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            ${item.driveUrl ? `<a href="${escapeHtml(item.driveUrl)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold">JSON</a>` : ""}
+                            <button type="button" data-hist-idx="${idx}" class="btn-load-hist px-3 py-1.5 rounded-lg text-white font-semibold cursor-pointer hover:opacity-90" style="background-color: var(--brand-green);">Muat &amp; Edit</button>
+                            <button type="button" data-hist-idx="${idx}" class="btn-reprint-hist px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer hover:bg-amber-700">Cetak Ulang</button>
+                            <button type="button" data-hist-idx="${idx}" class="btn-dup-hist px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-semibold cursor-pointer">Duplikat</button>
+                            <button type="button" data-unique="${escapeHtml(p.uniqueNo || "")}" class="btn-del-hist px-2.5 py-1.5 rounded-lg border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 font-semibold cursor-pointer">Hapus</button>
+                        </div>
+                    `;
+                    listEl.appendChild(card);
+                });
+
+                listEl.querySelectorAll(".btn-load-hist").forEach(btn => {
+                    btn.addEventListener("click", (e) => {
+                        const i = parseInt(e.currentTarget.getAttribute("data-hist-idx"), 10);
+                        if (!isNaN(i) && filtered[i]) {
+                            applyTicketPayload(filtered[i].payload);
+                            byId("modal-history")?.classList.add("hidden");
+                            showToast(`Tiket ${filtered[i].payload.pnr || ""} dimuat ke editor.`, "success");
+                        }
+                    });
+                });
+
+                listEl.querySelectorAll(".btn-reprint-hist").forEach(btn => {
+                    btn.addEventListener("click", (e) => {
+                        const i = parseInt(e.currentTarget.getAttribute("data-hist-idx"), 10);
+                        if (!isNaN(i) && filtered[i]) {
+                            applyTicketPayload(filtered[i].payload);
+                            byId("modal-history")?.classList.add("hidden");
+                            setTimeout(() => window.print(), 180);
+                        }
+                    });
+                });
+
+                listEl.querySelectorAll(".btn-dup-hist").forEach(btn => {
+                    btn.addEventListener("click", (e) => {
+                        const i = parseInt(e.currentTarget.getAttribute("data-hist-idx"), 10);
+                        if (!isNaN(i) && filtered[i]) {
+                            const copy = JSON.parse(JSON.stringify(filtered[i].payload || {}));
+                            copy.uniqueNo = generateUniqueDocNo();
+                            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+                            let code = "";
+                            for (let c = 0; c < 6; c++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+                            copy.pnr = code;
+                            copy.savedAt = new Date().toISOString();
+                            saveLocalTicket({ timestamp: copy.savedAt, driveUrl: "", source: "local", payload: copy });
+                            applyTicketPayload(copy);
+                            fetchHistoryList();
+                            showToast(`Duplikat dibuat: ${copy.uniqueNo} (PNR ${copy.pnr}).`, "success");
+                        }
+                    });
+                });
+
+                listEl.querySelectorAll(".btn-del-hist").forEach(btn => {
+                    btn.addEventListener("click", (e) => {
+                        const uniqueNo = e.currentTarget.getAttribute("data-unique");
+                        if (uniqueNo) {
+                            deleteLocalTicket(uniqueNo);
+                            fetchHistoryList();
+                            showToast(`Tiket ${uniqueNo} dihapus dari arsip lokal.`, "info");
+                        }
+                    });
+                });
+            }
+
+            function updateModeButtons() {
+                const btnDirect = byId("btn-mode-direct");
+                const btnTransit = byId("btn-mode-transit");
+                const btnAddSeg = byId("btn-add-segment");
+                if (btnDirect && btnTransit) {
+                    if (!isTransit) {
+                        btnDirect.style.backgroundColor = "var(--brand-green)"; btnDirect.style.color = "#ffffff";
+                        btnTransit.style.backgroundColor = "transparent"; btnTransit.style.color = "#475569";
+                    } else {
+                        btnTransit.style.backgroundColor = "var(--brand-green)"; btnTransit.style.color = "#ffffff";
+                        btnDirect.style.backgroundColor = "transparent"; btnDirect.style.color = "#475569";
+                    }
+                }
+                if (btnAddSeg) btnAddSeg.classList.toggle("hidden", !isTransit);
+            }
+
+            function getSegmentAirlineInfo(seg) {
+                if (seg.airlineKey === "custom") return { name: seg.customAirline || "Custom Airline", color: "#0B4F30" };
+                return AIRLINES[seg.airlineKey] || AIRLINES.citilink;
+            }
+
+            function renderSegmentsForm() {
+                const container = byId("segments-container");
+                if (!container) return;
+                container.innerHTML = "";
+                const visibleSegments = isTransit ? segments : [segments[0]];
+
+                visibleSegments.forEach((seg, idx) => {
+                    const card = document.createElement("div");
+                    card.className = "p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5";
+                    const optionsHtml = Object.keys(AIRLINES).map((key) => {
+                        const label = key === "custom" ? "Custom / Lainnya" : AIRLINES[key].name;
+                        return `<option value="${key}" ${seg.airlineKey === key ? "selected" : ""}>${escapeHtml(label)}</option>`;
+                    }).join("");
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+                            <span class="font-bold text-[11px] uppercase tracking-wider" style="color: var(--brand-green-dark);">${isTransit ? `Segmen ${idx + 1}` : "Penerbangan Langsung"}</span>
+                            ${isTransit && segments.length > 2 ? `<button type="button" data-del-seg="${idx}" class="btn-del-seg text-red-600 hover:text-red-800 font-semibold text-[10px] cursor-pointer">Hapus</button>` : ""}
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Maskapai</label>
+                                <select data-seg-idx="${idx}" data-seg-field="airlineKey" class="seg-input w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-medium">${optionsHtml}</select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">No. Penerbangan</label>
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="flightNo" value="${escapeHtml(seg.flightNo)}" class="seg-input w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-bold uppercase">
+                            </div>
+                        </div>
+                        ${seg.airlineKey === "custom" ? `<div><label class="block text-[10px] font-medium text-slate-500 mb-0.5">Nama Maskapai Kustom</label><input type="text" data-seg-idx="${idx}" data-seg-field="customAirline" value="${escapeHtml(seg.customAirline)}" class="seg-input w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg"></div>` : ""}
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-3">
+                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Tanggal Penerbangan (Kalender)</label>
+                                <div class="space-y-1">
+                                    <input type="date" data-seg-idx="${idx}" value="${escapeHtml(parseTextDateToIso(seg.date))}" class="seg-date-picker w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-semibold cursor-pointer">
+                                    <input type="text" data-seg-idx="${idx}" data-seg-field="date" value="${escapeHtml(seg.date)}" class="seg-input seg-date-text w-full px-2 py-1 bg-slate-100 border border-slate-200 rounded-md text-[11px] text-slate-600">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Pesawat</label>
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="aircraft" value="${escapeHtml(seg.aircraft)}" class="seg-input w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Kelas</label>
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="flightClass" value="${escapeHtml(seg.flightClass)}" class="seg-input w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Durasi</label>
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="duration" value="${escapeHtml(seg.duration)}" class="seg-input w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                            </div>
+                        </div>
+                        <div class="p-2 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                            <p class="text-[9.5px] font-bold uppercase text-emerald-800">Keberangkatan (Origin)</p>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="depCode" value="${escapeHtml(seg.depCode)}" placeholder="CGK" maxlength="4" class="seg-input px-2 py-1 border border-slate-300 rounded font-bold uppercase">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="depCity" value="${escapeHtml(seg.depCity)}" placeholder="Kota Asal" class="seg-input px-2 py-1 border border-slate-300 rounded">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="depTime" value="${escapeHtml(seg.depTime)}" placeholder="16:30" class="seg-input px-2 py-1 border border-slate-300 rounded font-semibold">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="depTerminal" value="${escapeHtml(seg.depTerminal)}" placeholder="Bandara & Terminal" class="seg-input col-span-3 px-2 py-1 border border-slate-300 rounded">
+                            </div>
+                        </div>
+                        <div class="p-2 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                            <p class="text-[9.5px] font-bold uppercase text-amber-700">Kedatangan (Destination)</p>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="arrCode" value="${escapeHtml(seg.arrCode)}" placeholder="TKG" maxlength="4" class="seg-input px-2 py-1 border border-slate-300 rounded font-bold uppercase">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="arrCity" value="${escapeHtml(seg.arrCity)}" placeholder="Kota Tujuan" class="seg-input px-2 py-1 border border-slate-300 rounded">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="arrTime" value="${escapeHtml(seg.arrTime)}" placeholder="17:15" class="seg-input px-2 py-1 border border-slate-300 rounded font-semibold">
+                                <input type="text" data-seg-idx="${idx}" data-seg-field="arrTerminal" value="${escapeHtml(seg.arrTerminal)}" placeholder="Bandara & Terminal" class="seg-input col-span-3 px-2 py-1 border border-slate-300 rounded">
+                            </div>
+                        </div>
+                        ${isTransit && idx < segments.length - 1 ? `<div class="p-2 bg-amber-50 border border-amber-200 rounded-lg"><label class="block text-[10px] font-bold text-amber-800 mb-1">Layover di ${escapeHtml(seg.arrCity)} (${escapeHtml(seg.arrCode)})</label><input type="text" data-seg-idx="${idx}" data-seg-field="layoverDuration" value="${escapeHtml(seg.layoverDuration)}" class="seg-input w-full px-2 py-1 bg-white border border-amber-300 rounded text-amber-900 font-semibold"></div>` : ""}
+                    `;
+                    container.appendChild(card);
+                });
+
+                container.querySelectorAll(".seg-date-picker").forEach((picker) => {
+                    picker.addEventListener("click", () => {
+                        try {
+                            if (typeof picker.showPicker === "function") picker.showPicker();
+                        } catch (_) {}
+                    });
+                    picker.addEventListener("change", (e) => {
+                        const idx = parseInt(e.target.getAttribute("data-seg-idx"), 10);
+                        const iso = e.target.value;
+                        if (!isNaN(idx) && segments[idx] && iso) {
+                            const formatted = formatFlightDateEn(iso);
+                            segments[idx].date = formatted;
+                            const textInput = container.querySelector(`.seg-date-text[data-seg-idx="${idx}"]`);
+                            if (textInput) textInput.value = formatted;
+                            renderPreview();
+                        }
+                    });
+                });
+
+                container.querySelectorAll(".seg-input").forEach((el) => {
+                    const evt = el.tagName === "SELECT" ? "change" : "input";
+                    el.addEventListener(evt, (e) => {
+                        const idx = parseInt(e.target.getAttribute("data-seg-idx"), 10);
+                        const field = e.target.getAttribute("data-seg-field");
+                        if (!isNaN(idx) && segments[idx] && field) {
+                            segments[idx][field] = e.target.value;
+                            if (field === "date") {
+                                const picker = container.querySelector(`.seg-date-picker[data-seg-idx="${idx}"]`);
+                                if (picker) picker.value = parseTextDateToIso(e.target.value);
+                            }
+                            if (field === "airlineKey") {
+                                const preset = AIRLINES[e.target.value];
+                                if (preset && e.target.value !== "custom") {
+                                    const num = (segments[idx].flightNo || "").replace(/^[A-Za-z0-9]{1,3}\s+/, "") || "101";
+                                    segments[idx].flightNo = `${preset.prefix} ${num}`;
+                                }
+                                renderSegmentsForm();
+                            }
+                            renderPreview();
+                        }
+                    });
+                });
+
+                container.querySelectorAll(".btn-del-seg").forEach((btn) => {
+                    btn.addEventListener("click", (e) => {
+                        const idx = parseInt(e.target.getAttribute("data-del-seg"), 10);
+                        if (!isNaN(idx) && segments.length > 2) {
+                            segments.splice(idx, 1);
+                            renderSegmentsForm();
+                            renderPreview();
+                        }
+                    });
+                });
+            }
+
+            function renderPassengersForm() {
+                const container = byId("passengers-container");
+                if (!container) return;
+                container.innerHTML = "";
+                const refLabel = getVal("in-ref-label", "Reference Number");
+
+                passengers.forEach((p, idx) => {
+                    const card = document.createElement("div");
+                    card.className = "p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2";
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-[10px] uppercase tracking-wider" style="color: var(--brand-green-dark);">Penumpang ${idx + 1}</span>
+                            ${passengers.length > 1 ? `<button type="button" data-del-pax="${idx}" class="btn-del-pax text-red-600 hover:text-red-800 font-semibold text-[10px] cursor-pointer">Hapus</button>` : ""}
+                        </div>
+                        <div class="grid grid-cols-4 gap-2">
+                            <select data-pax-idx="${idx}" data-pax-field="title" class="pax-input col-span-1 px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                <option value="MR" ${p.title === "MR" ? "selected" : ""}>MR</option>
+                                <option value="MRS" ${p.title === "MRS" ? "selected" : ""}>MRS</option>
+                                <option value="MS" ${p.title === "MS" ? "selected" : ""}>MS</option>
+                                <option value="MSTR" ${p.title === "MSTR" ? "selected" : ""}>MSTR</option>
+                                <option value="MISS" ${p.title === "MISS" ? "selected" : ""}>MISS</option>
+                            </select>
+                            <input type="text" data-pax-idx="${idx}" data-pax-field="name" value="${escapeHtml(p.name)}" placeholder="Nama Lengkap" class="pax-input col-span-3 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-medium text-slate-500 mb-0.5">${escapeHtml(refLabel)}</label>
+                            <div class="flex gap-1">
+                                <input type="text" data-pax-idx="${idx}" data-pax-field="refNo" value="${escapeHtml(p.refNo || "")}" placeholder="${escapeHtml(refLabel)}" class="pax-input flex-1 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                <button type="button" data-rand-pax-ref="${idx}" class="btn-rand-pax-ref px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg cursor-pointer" title="Acak ${escapeHtml(refLabel)}">&#x21bb;</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" data-pax-idx="${idx}" data-pax-field="route" value="${escapeHtml(p.route)}" placeholder="Rute" class="pax-input px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                            <input type="text" data-pax-idx="${idx}" data-pax-field="seat" value="${escapeHtml(p.seat)}" placeholder="Seat" class="pax-input px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                            <input type="text" data-pax-idx="${idx}" data-pax-field="baggage" value="${escapeHtml(p.baggage || "20 kg")}" placeholder="Baggage (20 kg)" class="pax-input px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg">
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                container.querySelectorAll(".btn-rand-pax-ref").forEach((btn) => {
+                    btn.addEventListener("click", (e) => {
+                        const idx = parseInt(e.currentTarget.getAttribute("data-rand-pax-ref"), 10);
+                        if (!isNaN(idx) && passengers[idx]) {
+                            let ref = "1";
+                            for (let i = 0; i < 11; i++) ref += Math.floor(Math.random() * 10);
+                            passengers[idx].refNo = ref;
+                            renderPassengersForm();
+                            renderPreview();
+                        }
+                    });
+                });
+
+                container.querySelectorAll(".pax-input").forEach((el) => {
+                    const evt = el.tagName === "SELECT" ? "change" : "input";
+                    el.addEventListener(evt, (e) => {
+                        const idx = parseInt(e.target.getAttribute("data-pax-idx"), 10);
+                        const field = e.target.getAttribute("data-pax-field");
+                        if (!isNaN(idx) && passengers[idx] && field) {
+                            passengers[idx][field] = e.target.value;
+                            renderPreview();
+                        }
+                    });
+                });
+
+                container.querySelectorAll(".btn-del-pax").forEach((btn) => {
+                    btn.addEventListener("click", (e) => {
+                        const idx = parseInt(e.target.getAttribute("data-del-pax"), 10);
+                        if (!isNaN(idx) && passengers.length > 1) {
+                            passengers.splice(idx, 1);
+                            renderPassengersForm();
+                            renderPreview();
+                        }
+                    });
+                });
+            }
+
+            function renderPreview(opts = {}) {
+                const visUniqueNo = isChecked("vis-unique-no");
+                const visRefNo = isChecked("vis-ref-no");
+                const visBookingDate = isChecked("vis-booking-date");
+                const visAircraft = isChecked("vis-aircraft");
+                const visTerminal = isChecked("vis-terminal");
+                const visSeat = isChecked("vis-seat");
+                const visBaggage = isChecked("vis-baggage");
+                const visPrice = isChecked("vis-price");
+                const visStamp = isChecked("vis-stamp");
+                const visNotes = isChecked("vis-notes");
+
+                setText("out-agency-name", getVal("in-agency-name"));
+                setText("out-agency-sub", getVal("in-agency-sub"));
+                setText("out-agency-contact", getVal("in-agency-contact"));
+                setText("out-agency-tagline", getVal("in-agency-tagline"));
+                setText("out-unique-no", getVal("in-unique-no").toUpperCase());
+                setVisible("wrap-unique-no", visUniqueNo, "inline-flex");
+                setText("out-footer-text", getVal("in-footer-text"));
+
+                setText("out-pnr", getVal("in-pnr").toUpperCase());
+                setText("out-booking-date", getVal("in-booking-date"));
+                setText("out-booking-status", getVal("in-booking-status"));
+                setVisible("wrap-booking-date", visBookingDate, "block");
+
+                const activeSegments = isTransit ? segments : [segments[0]];
+                if (isTransit && activeSegments.length > 1) {
+                    const viaList = activeSegments.slice(0, -1).map(s => s.arrCode.toUpperCase()).join(", ");
+                    setText("out-flight-type-badge", `${activeSegments.length - 1} Transit via ${viaList}`);
+                } else {
+                    setText("out-flight-type-badge", "Direct flight");
+                }
+
+                const segListEl = byId("out-segments-list");
+                if (segListEl) {
+                    segListEl.innerHTML = "";
+                    activeSegments.forEach((seg, idx) => {
+                        const airlineInfo = getSegmentAirlineInfo(seg);
+                        const segHtml = document.createElement("div");
+                        segHtml.innerHTML = `
+                            <div class="${idx > 0 ? "pt-3" : ""}">
+                                ${isTransit ? `<div class="text-[10px] font-bold uppercase tracking-wider mb-1.5 text-emerald-800">Leg ${idx + 1}: ${escapeHtml(seg.depCity)} (${escapeHtml(seg.depCode.toUpperCase())}) &rarr; ${escapeHtml(seg.arrCity)} (${escapeHtml(seg.arrCode.toUpperCase())})</div>` : ""}
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-3 pb-3 border-b border-slate-200">
+                                    <div class="w-28 h-12 flex items-center justify-center shrink-0">
+                                        ${airlineInfo.logo
+                                            ? `<img src="${escapeHtml(airlineInfo.logo)}" alt="${escapeHtml(airlineInfo.name)}" class="max-w-full max-h-full w-auto h-auto object-contain" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-block';">
+                                               <span class="text-base font-extrabold italic tracking-tight text-center leading-tight" style="display:none; color: ${airlineInfo.color};">${escapeHtml(airlineInfo.name)}</span>`
+                                            : `<span class="text-base font-extrabold italic tracking-tight text-center leading-tight" style="color: ${airlineInfo.color};">${escapeHtml(airlineInfo.name)}</span>`
+                                        }
+                                    </div>
+                                    <div class="flex-1 text-xs leading-snug text-slate-800">
+                                        <p class="font-bold text-sm text-slate-900">${escapeHtml(airlineInfo.name)}</p>
+                                        <p>Date: <strong class="text-slate-900">${escapeHtml(seg.date)}</strong></p>
+                                        <p class="font-bold text-slate-900">${escapeHtml(seg.depCity)} (${escapeHtml(seg.depCode.toUpperCase())}) &rarr; ${escapeHtml(seg.arrCity)} (${escapeHtml(seg.arrCode.toUpperCase())})</p>
+                                        <p class="mt-0.5 text-slate-700">
+                                            Flight: <strong class="text-slate-900">${escapeHtml(seg.flightNo.toUpperCase())}</strong>
+                                            ${visAircraft ? ` &nbsp;|&nbsp; Aircraft: <strong class="text-slate-900">${escapeHtml(seg.aircraft)}</strong> <span class="out-flight-class"> &nbsp;|&nbsp; Class: <strong class="text-slate-900">${escapeHtml(seg.flightClass)}</strong></span>` : `<span class="out-flight-class"> &nbsp;|&nbsp; Class: <strong class="text-slate-900">${escapeHtml(seg.flightClass)}</strong></span>`}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 items-start">
+                                    <div class="sm:col-span-5">
+                                        <p class="text-[10px] font-medium text-slate-500">Departure:</p>
+                                        <div class="flex items-baseline gap-2 mt-0.5">
+                                            <span class="text-xl font-extrabold text-slate-900 leading-none">${escapeHtml(seg.depTime)}</span>
+                                            <span class="text-xs font-bold text-slate-900">${escapeHtml(seg.depCity)} (${escapeHtml(seg.depCode.toUpperCase())})</span>
+                                        </div>
+                                        ${visTerminal ? `<p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">${escapeHtml(seg.depTerminal)}</p>` : ""}
+                                    </div>
+                                    <div class="sm:col-span-5">
+                                        <p class="text-[10px] font-medium text-slate-500">Arrival:</p>
+                                        <div class="flex items-baseline gap-2 mt-0.5">
+                                            <span class="text-xl font-extrabold text-slate-900 leading-none">${escapeHtml(seg.arrTime)}</span>
+                                            <span class="text-xs font-bold text-slate-900">${escapeHtml(seg.arrCity)} (${escapeHtml(seg.arrCode.toUpperCase())})</span>
+                                        </div>
+                                        ${visTerminal ? `<p class="text-[10.5px] text-slate-600 mt-0.5 leading-snug">${escapeHtml(seg.arrTerminal)}</p>` : ""}
+                                    </div>
+                                    <div class="sm:col-span-2 sm:border-l border-slate-200 sm:pl-3">
+                                        <p class="text-[10px] font-medium text-slate-500">Duration:</p>
+                                        <p class="text-base font-extrabold text-slate-900 mt-0.5 leading-none">${escapeHtml(seg.duration)}</p>
+                                        <p class="text-[10px] text-slate-500 mt-1">${isTransit ? "Connecting" : "Direct flight"}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            ${isTransit && idx < activeSegments.length - 1 ? `<div class="mt-3 px-4 py-2 rounded-lg border border-dashed flex flex-wrap items-center justify-between gap-2 text-[11px]" style="background-color: #FFFBEB; border-color: #D97706; color: #92400E;"><span class="font-bold">Transit / Layover di ${escapeHtml(seg.arrCity)} (${escapeHtml(seg.arrCode.toUpperCase())})</span><span class="font-extrabold">Waktu tunggu: ${escapeHtml(seg.layoverDuration || "-")}</span></div>` : ""}
+                        `;
+                        segListEl.appendChild(segHtml);
+                    });
+                }
+
+                const refLabel = getVal("in-ref-label", "Reference Number");
+                const thead = byId("out-pax-thead");
+                if (thead) {
+                    thead.innerHTML = `
+                        <tr class="bg-slate-100 text-slate-800 text-left">
+                            <th class="py-1.5 px-2.5 border border-slate-300 font-bold w-10 text-center">No.</th>
+                            <th class="py-1.5 px-2.5 border border-slate-300 font-bold">Passenger Name</th>
+                            ${visRefNo ? `<th class="py-1.5 px-2.5 border border-slate-300 font-bold text-center">${escapeHtml(refLabel)}</th>` : ""}
+                            <th class="py-1.5 px-2.5 border border-slate-300 font-bold text-center">Route</th>
+                            ${visSeat ? `<th class="py-1.5 px-2.5 border border-slate-300 font-bold text-center w-16">Seat</th>` : ""}
+                            ${visBaggage ? `<th class="py-1.5 px-2.5 border border-slate-300 font-bold text-center w-20">Baggage</th>` : ""}
+                        </tr>
+                    `;
+                }
+
+                const tbody = byId("out-pax-tbody");
+                if (tbody) {
+                    tbody.innerHTML = "";
+                    passengers.forEach((p, idx) => {
+                        const displayRef = (p.refNo && p.refNo.trim() !== "") ? p.refNo.trim() : "-";
+                        const tr = document.createElement("tr");
+                        tr.className = "bg-white";
+                        tr.innerHTML = `
+                            <td class="py-2 px-2.5 border border-slate-300 text-center font-medium">${idx + 1}</td>
+                            <td class="py-2 px-2.5 border border-slate-300 text-slate-900">${formatPassengerName(p.title, p.name)}</td>
+                            ${visRefNo ? `<td class="py-2 px-2.5 border border-slate-300 text-center font-semibold text-slate-800">${escapeHtml(displayRef)}</td>` : ""}
+                            <td class="py-2 px-2.5 border border-slate-300 text-center font-medium">${escapeHtml(p.route)}</td>
+                            ${visSeat ? `<td class="py-2 px-2.5 border border-slate-300 text-center">${escapeHtml(p.seat || "Open")}</td>` : ""}
+                            ${visBaggage ? `<td class="py-2 px-2.5 border border-slate-300 text-center font-medium text-slate-800">${escapeHtml(p.baggage || "20 kg")}</td>` : ""}
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                const basic = parseInt(getVal("in-basic-fare", "0"), 10) || 0;
+                const taxes = parseInt(getVal("in-taxes-fees", "0"), 10) || 0;
+                const discount = Math.abs(parseInt(getVal("in-discount", "0"), 10) || 0);
+                const total = Math.max(0, basic + taxes - discount);
+
+                setText("out-basic-fare", formatIDR(basic));
+                setText("out-taxes-fees", formatIDR(taxes));
+                setText("out-discount", formatIDR(discount));
+                setText("out-total-paid", formatIDR(total));
+                setText("form-total-display", formatIDR(total));
+                setText("out-payment-status", getVal("in-payment-status"));
+
+                setVisible("sec-out-price", visPrice, "block");
+                setVisible("out-stamp-wrap", visStamp, "block");
+
+                // Sinkronkan visibilitas Tipe Pesawat & Kelas secara terpisah
+                if (segListEl) {
+                    segListEl.querySelectorAll(".out-flight-class").forEach(el => {
+                        el.style.display = visAircraft ? "inline" : "none";
+                    });
+                }
+
+                const notesLines = getVal("in-notes", "").split("\n").map(l => l.trim()).filter(Boolean);
+                setHtml("out-notes-list", notesLines.map(line => `<li>${escapeHtml(line)}</li>`).join(""));
+                setVisible("sec-out-notes", visNotes, "block");
+
+                if (!opts.skipAutoSave && hasHydratedFromDrive) {
+                    scheduleAutoPushToDrive(1200);
+                }
+            }
+
+            function resetToDefault() {
+                applyTicketPayload({
+                    agencyName: "SYARIAH TRAVEL",
+                    agencySub: "AUTHORIZED TRAVEL AGENT / PT. SYARIAH TRAVEL INDONESIA",
+                    agencyContact: "WhatsApp: 0811-1011-0808 | Email: booking@syariahtravel.co.id",
+                    agencyTagline: "Official Travel Itinerary & E-Ticket",
+                    footerText: "Thank you for traveling with Syariah Travel | Customer Support: 0811 1011 0808 | www.syariahtravel.co.id",
+                    uniqueNo: generateUniqueDocNo(),
+                    pnr: "FYLN6Y",
+                    bookingDate: "Tue, Dec 15, 2026",
+                    bookingStatus: "CONFIRMED / ISSUED",
+                    refLabel: "Reference Number",
+                    isTransit: false,
+                    segments: [defaultSegment1()],
+                    passengers: [{ title: "MS", name: "Mery Rakhmawani", refNo: "111423273014", route: "CGK - TKG", seat: "Open", baggage: "20 kg" }],
+                    basicFare: 310000,
+                    taxesFees: 541929,
+                    discount: 0,
+                    paymentStatus: "PAID - LUNAS",
+                    notes: "Check-in: Konter dibuka 2 jam sebelum keberangkatan. Harap membawa KTP / Identitas resmi.\nSyarat & Ketentuan berlaku sesuai kebijakan maskapai & Syariah Travel."
+                }, { skipAutoSave: true });
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                // Accordions
+                document.querySelectorAll(".accordion-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const content = byId(btn.getAttribute("data-toggle"));
+                        const icon = btn.querySelector(".accordion-icon");
+                        if (content) content.classList.toggle("hidden");
+                        if (icon) icon.classList.toggle("rotate-180");
+                    });
+                });
+
+                // Modals
+                document.querySelectorAll("[data-close-modal]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const modal = byId(btn.getAttribute("data-close-modal"));
+                        if (modal) modal.classList.add("hidden");
+                    });
+                });
+
+                byId("btn-open-settings")?.addEventListener("click", () => {
+                    const cfg = loadDriveConfig();
+                    setVal("cfg-webapp-url", cfg.webAppUrl || "");
+                    const autoEl = byId("cfg-auto-sync");
+                    if (autoEl) autoEl.checked = Boolean(cfg.autoSync);
+                    updateDriveBadge();
+                    byId("modal-settings")?.classList.remove("hidden");
+                });
+
+                byId("btn-save-settings")?.addEventListener("click", () => {
+                    const prev = loadDriveConfig();
+                    const nextUrl = getVal("cfg-webapp-url").trim();
+                    saveDriveConfig({
+                        ...prev,
+                        webAppUrl: nextUrl,
+                        autoSync: isChecked("cfg-auto-sync"),
+                        disconnectedByUser: !nextUrl
+                    });
+                    byId("modal-settings")?.classList.add("hidden");
+                    showToast("Pengaturan Drive disimpan.", "success");
+                });
+
+                byId("btn-fill-default-url")?.addEventListener("click", () => {
+                    setVal("cfg-webapp-url", DEFAULT_DRIVE_SCRIPT_URL);
+                    showToast("URL Web App default server E-Ticket diisikan.", "info");
+                });
+
+                byId("btn-test-drive")?.addEventListener("click", testDriveConnection);
+                byId("btn-pull-drive")?.addEventListener("click", () => pullDatabaseFromDrive(false));
+                byId("btn-disconnect-drive")?.addEventListener("click", () => {
+                    saveDriveConfig({ webAppUrl: "", autoSync: true, lastSyncAt: "", folderName: "", disconnectedByUser: true });
+                    setVal("cfg-webapp-url", "");
+                    updateDriveBadge("local");
+                    showToast("Koneksi Google Drive diputus (kembali ke lokal).", "info");
+                });
+
+                byId("btn-copy-gas")?.addEventListener("click", () => {
+                    const ta = byId("gas-code-preview");
+                    if (!ta) return;
+                    ta.select();
+                    try { document.execCommand("copy"); } catch (_) {}
+                    showToast("Kode Google Apps Script disalin.", "success");
+                });
+
+                byId("btn-open-history")?.addEventListener("click", () => {
+                    byId("modal-history")?.classList.remove("hidden");
+                    fetchHistoryList();
+                });
+
+                byId("btn-refresh-history")?.addEventListener("click", fetchHistoryList);
+                byId("history-search")?.addEventListener("input", fetchHistoryList);
+                byId("btn-export-json")?.addEventListener("click", exportArchiveJson);
+                byId("input-import-json")?.addEventListener("change", (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (file) importArchiveJson(file);
+                    e.target.value = "";
+                });
+                byId("btn-save-ticket")?.addEventListener("click", saveCurrentTicketSnapshot);
+                byId("btn-reset")?.addEventListener("click", resetToDefault);
+                byId("btn-print")?.addEventListener("click", () => window.print());
+
+                byId("btn-rand-unique")?.addEventListener("click", () => {
+                    setVal("in-unique-no", generateUniqueDocNo());
+                    renderPreview();
+                });
+
+                byId("btn-rand-pnr")?.addEventListener("click", () => {
+                    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+                    let code = "";
+                    for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+                    setVal("in-pnr", code);
+                    renderPreview();
+                });
+
+                byId("btn-mode-direct")?.addEventListener("click", () => {
+                    isTransit = false;
+                    updateModeButtons();
+                    renderSegmentsForm();
+                    renderPreview();
+                });
+
+                byId("btn-mode-transit")?.addEventListener("click", () => {
+                    isTransit = true;
+                    if (segments.length < 2) {
+                        segments[0].arrCode = "SUB";
+                        segments[0].arrCity = "Surabaya";
+                        segments[0].arrTerminal = "Juanda Terminal 1 Domestic";
+                        segments.push(defaultSegment2());
+                    }
+                    updateModeButtons();
+                    renderSegmentsForm();
+                    renderPreview();
+                });
+
+                byId("btn-add-segment")?.addEventListener("click", () => {
+                    const last = segments[segments.length - 1];
+                    const next = defaultSegment2();
+                    next.depCode = last.arrCode;
+                    next.depCity = last.arrCity;
+                    next.depTerminal = last.arrTerminal;
+                    segments.push(next);
+                    renderSegmentsForm();
+                    renderPreview();
+                });
+
+                byId("btn-add-passenger")?.addEventListener("click", () => {
+                    const first = segments[0];
+                    const last = isTransit ? segments[segments.length - 1] : first;
+                    let ref = "1";
+                    for (let i = 0; i < 11; i++) ref += Math.floor(Math.random() * 10);
+                    passengers.push({
+                        title: "MR",
+                        name: "Ahmad Fauzi",
+                        refNo: ref,
+                        route: `${first.depCode.toUpperCase()} - ${last.arrCode.toUpperCase()}`,
+                        seat: "Open",
+                        baggage: "20 kg"
+                    });
+                    renderPassengersForm();
+                    renderPreview();
+                });
+
+                const bookingPicker = byId("in-booking-date-picker");
+                if (bookingPicker) {
+                    bookingPicker.addEventListener("click", () => {
+                        try {
+                            if (typeof bookingPicker.showPicker === "function") bookingPicker.showPicker();
+                        } catch (_) {}
+                    });
+                    bookingPicker.addEventListener("change", (e) => {
+                        const iso = e.target.value;
+                        if (!iso) return;
+                        const formatted = formatBookingDateEn(iso);
+                        setVal("in-booking-date", formatted);
+                        renderPreview();
+                    });
+                }
+
+                byId("in-booking-date")?.addEventListener("input", () => {
+                    syncBookingDatePickerFromText();
+                });
+
+                document.querySelectorAll(".vis-toggle").forEach((el) => {
+                    el.addEventListener("change", () => renderPreview());
+                });
+
+                const sidebar = document.querySelector("aside");
+                if (sidebar) {
+                    sidebar.querySelectorAll("input, textarea, select").forEach((el) => {
+                        if (!el.classList.contains("vis-toggle") && !el.classList.contains("seg-input") && !el.classList.contains("pax-input")) {
+                            const evt = el.tagName === "SELECT" ? "change" : "input";
+                            el.addEventListener(evt, renderPreview);
+                        }
+                    });
+                }
+
+                resetToDefault();
+                const initialCfg = loadDriveConfig();
+                if (initialCfg.webAppUrl && initialCfg.autoSync) {
+                    pullDatabaseFromDrive(true).finally(() => {
+                        hasHydratedFromDrive = true;
+                    });
+                } else {
+                    hasHydratedFromDrive = true;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
