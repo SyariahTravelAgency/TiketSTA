@@ -473,8 +473,8 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <h2 id="out-agency-name" class="font-brand text-xl sm:text-2xl font-bold tracking-wider leading-tight" style="color: #053B24;">SYARIAH TRAVEL</h2>
-                            <p id="out-agency-sub" class="text-[11px] font-bold text-slate-800 tracking-wide mt-0.5">AUTHORIZED TRAVEL AGENT / PT. SYARIAH TRAVEL INDONESIA</p>
-                            <p id="out-agency-contact" class="text-[10.5px] text-slate-600 mt-0.5">WhatsApp: 0811-1011-0808 | Email: booking@syariahtravel.co.id</p>
+                            <p id="out-agency-sub" class="text-[11px] font-bold text-slate-800 tracking-wide mt-0.5">AUTHORIZED TRAVEL AGENT</p>
+                            <p id="out-agency-contact" class="text-[10.5px] text-slate-600 mt-0.5">WhatsApp: 0821-4940-7901 | Email: syariah.travel.agency@gmail.com</p>
                             <div class="flex flex-wrap items-center gap-2 mt-1.5">
                                 <p id="out-agency-tagline" class="text-[10px] font-semibold text-emerald-800">Official Travel Itinerary &amp; E-Ticket</p>
                                 <span id="wrap-unique-no" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 border border-amber-300 text-[9.5px] font-bold text-amber-900">
@@ -612,7 +612,7 @@
 
                 <!-- SOLID DARK GREEN FOOTER -->
                 <footer class="w-full px-6 py-3 text-center text-white text-[11px] font-medium tracking-wide" style="background-color: var(--brand-green);">
-                    <span id="out-footer-text">Thank you for traveling with Syariah Travel | Customer Support: 0811 1011 0808 | www.syariahtravel.co.id</span>
+                    <span id="out-footer-text">Thank you for traveling with Syariah Travel | Customer Support: 0821-4940-7901 | syariah.travel.agency@gmail.com</span>
                 </footer>
             </article>
 
@@ -1264,10 +1264,10 @@ function doPost(e) {
             function applyTicketPayload(p, opts = {}) {
                 if (!p) return;
                 setVal("in-agency-name", p.agencyName || "SYARIAH TRAVEL");
-                setVal("in-agency-sub", p.agencySub || "AUTHORIZED TRAVEL AGENT / PT. SYARIAH TRAVEL INDONESIA");
-                setVal("in-agency-contact", p.agencyContact || "WhatsApp: 0811-1011-0808 | Email: booking@syariahtravel.co.id");
+                setVal("in-agency-sub", p.agencySub || "AUTHORIZED TRAVEL AGENT");
+                setVal("in-agency-contact", p.agencyContact || "WhatsApp: 0821-4940-7901 | Email: syariah.travel.agency@gmail.com");
                 setVal("in-agency-tagline", p.agencyTagline || "Official Travel Itinerary & E-Ticket");
-                setVal("in-footer-text", p.footerText || "Thank you for traveling with Syariah Travel | Customer Support: 0811 1011 0808 | www.syariahtravel.co.id");
+                setVal("in-footer-text", p.footerText || "Thank you for traveling with Syariah Travel | Customer Support: 0821-4940-7901 | syariah.travel.agency@gmail.com");
                 setVal("in-unique-no", p.uniqueNo || generateUniqueDocNo());
                 setVal("in-pnr", p.pnr || "FYLN6Y");
                 setVal("in-booking-date", p.bookingDate || "");
@@ -1822,10 +1822,10 @@ function doPost(e) {
             function resetToDefault() {
                 applyTicketPayload({
                     agencyName: "SYARIAH TRAVEL",
-                    agencySub: "AUTHORIZED TRAVEL AGENT / PT. SYARIAH TRAVEL INDONESIA",
-                    agencyContact: "WhatsApp: 0811-1011-0808 | Email: booking@syariahtravel.co.id",
+                    agencySub: "AUTHORIZED TRAVEL AGENT",
+                    agencyContact: "WhatsApp: 0821-4940-7901 | Email: syariah.travel.agency@gmail.com",
                     agencyTagline: "Official Travel Itinerary & E-Ticket",
-                    footerText: "Thank you for traveling with Syariah Travel | Customer Support: 0811 1011 0808 | www.syariahtravel.co.id",
+                    footerText: "Thank you for traveling with Syariah Travel | Customer Support: 0821-4940-7901 | syariah.travel.agency@gmail.com",
                     uniqueNo: generateUniqueDocNo(),
                     pnr: "FYLN6Y",
                     bookingDate: "Tue, Dec 15, 2026",
