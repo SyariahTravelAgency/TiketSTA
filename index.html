@@ -256,7 +256,7 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label for="in-booking-date-picker" class="block font-medium text-slate-600 mb-1">Booking Date (Kalender)</label>
+                            <label for="in-booking-date-picker" class="block font-medium text-slate-600 mb-1">Booking Date</label>
                             <div class="space-y-1">
                                 <input type="date" id="in-booking-date-picker" aria-label="Pilih tanggal booking dari kalender" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-800 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-700/20">
                                 <input type="text" id="in-booking-date" placeholder="Tue, Dec 15, 2026" class="w-full px-2.5 py-1 border border-slate-200 rounded-md bg-slate-50 text-[11px] text-slate-600 focus:outline-none">
@@ -1490,7 +1490,7 @@ function doPost(e) {
                         ${seg.airlineKey === "custom" ? `<div><label class="block text-[10px] font-medium text-slate-500 mb-0.5">Nama Maskapai Kustom</label><input type="text" data-seg-idx="${idx}" data-seg-field="customAirline" value="${escapeHtml(seg.customAirline)}" class="seg-input w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg"></div>` : ""}
                         <div class="grid grid-cols-3 gap-2">
                             <div class="col-span-3">
-                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Tanggal Penerbangan (Kalender)</label>
+                                <label class="block text-[10px] font-medium text-slate-500 mb-0.5">Tanggal Penerbangan</label>
                                 <div class="space-y-1">
                                     <input type="date" data-seg-idx="${idx}" value="${escapeHtml(parseTextDateToIso(seg.date))}" class="seg-date-picker w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg font-semibold cursor-pointer">
                                     <input type="text" data-seg-idx="${idx}" data-seg-field="date" value="${escapeHtml(seg.date)}" class="seg-input seg-date-text w-full px-2 py-1 bg-slate-100 border border-slate-200 rounded-md text-[11px] text-slate-600">
